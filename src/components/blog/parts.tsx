@@ -55,8 +55,7 @@ export function PostTile({ post }: { post: Post }) {
  * designed instead of as a wide empty stripe.
  */
 /**
- * "Don't want to miss anything?" — the words are the blog's, the form is the
- * footer's: name, email, phone, business and industry, into GHL the same way.
+ * The blog inquiry uses the same form fields as the footer and adds a message.
  */
 export function NewsletterBand({ blog, form }: { blog: BlogContent; form?: GlobalContent["footer"]["newsletter"] }) {
   const n = blog.newsletter;
@@ -83,7 +82,6 @@ export function NewsletterBand({ blog, form }: { blog: BlogContent; form?: Globa
 
         {/* the footer's form, in a card like the footer's */}
         <div className="rounded-2xl bg-white p-6 shadow-[0_24px_48px_-32px_rgba(51,0,234,0.45)] sm:p-8">
-          {/* an inquiry: into GHL tagged website-inquiry + inquiry-blog, the message as a note */}
           <NewsletterForm
             where="blog"
             namePlaceholder={form.namePlaceholder}

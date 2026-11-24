@@ -1,9 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { generatePost } from "@/lib/ai";
 import { claimRun, getAutopilot, recordRun } from "@/lib/autopilot";
-import { coverQueries, findCover } from "@/lib/pexels";
-import { listPosts, upsertPost } from "@/lib/posts";
+import { writeAutopilotPost } from "@/lib/blog-writer";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -37,25 +35,7 @@ export async function GET(request: Request) {
   const cfg = await getAutopilot();
 
   try {
-    const posts = await listPosts(true);
-    const recent = posts.slice(0, 10).map((p) => p.title);
-    const draft = await generatePost(cfg, { avoidTitles: recent });
-    // a post without a photograph still ships; this never throws. The covers
-    // already in use are passed so this one does not repeat any of them.
-    const cover = await findCover(
-      coverQueries(draft.tags),
-      posts.map((p) => p.cover).filter(Boolean),
-    );
-
-    const id = await upsertPost({
-      title: draft.title,
-      excerpt: draft.excerpt,
-      body: draft.body_markdown,
-      tags: draft.tags,
-      cover: cover ?? "",
-      status: cfg.auto_publish ? "published" : "draft",
-      source: "autopilot",
-    });
+    const post = await writeAutopilotPost(cfg);
 
     await recordRun(null);
     revalidatePath("/blog");
@@ -63,9 +43,10 @@ export async function GET(request: Request) {
     revalidatePath("/admin/blog");
 
     return NextResponse.json({
-      created: id,
-      title: draft.title,
-      status: cfg.auto_publish ? "published" : "draft",
+      created: post.id,
+      title: post.title,
+      category: post.category,
+      status: post.status,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

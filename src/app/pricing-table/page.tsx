@@ -5,6 +5,7 @@ import { getBlocks, getGlobal, getLayout } from "@/lib/builder/store";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pricing-table" },
   title: "Choose Your Power Level — SmartSyncLink Pricing",
   description:
     "Quick-start packages, full platform plans and Local SEO content packages — scalable AI solutions to capture leads, build reputation and automate your workflow.",

@@ -5,6 +5,7 @@ import { getBlocks, getGlobal, getLayout } from "@/lib/builder/store";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms-and-conditions" },
   title: "Terms & Conditions — SmartSyncLink",
   description:
     "The terms governing Smart SyncLink services and our SMS and email communication programs.",

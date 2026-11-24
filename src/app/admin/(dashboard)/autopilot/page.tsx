@@ -6,6 +6,7 @@ import { SaveRow } from "@/components/admin/save-row";
 import { TopicsField } from "@/components/admin/topics-field";
 import { getAiStatus } from "@/lib/ai-settings";
 import { getAutopilot } from "@/lib/autopilot";
+import { BLOG_CATEGORIES } from "@/lib/blog-categories";
 import { saveAutopilotAction } from "@/app/admin/actions";
 
 export default async function AutopilotPage() {
@@ -60,9 +61,8 @@ export default async function AutopilotPage() {
                   defaultValue={cfg.every_hours}
                   className={inputClass}
                 />
-                {/* vercel.json runs the writer once a day, so nothing under 24 adds posts */}
                 <span className="mt-1.5 block text-[13px] text-muted">
-                  The writer checks once a day (9:00 UTC): 24 or less means one post a day.
+                  Vercel checks daily at 09:00 UTC. The GitHub Actions workflow checks hourly when configured.
                 </span>
               </Field>
               <Field label="Length (words)">
@@ -78,6 +78,9 @@ export default async function AutopilotPage() {
             </div>
 
             <TopicsField initial={cfg.topics} />
+            <p className="text-[13px] text-muted">
+              Scheduled posts rotate through {BLOG_CATEGORIES.map((category) => category.name).join(", ")}.
+            </p>
 
             <Field label="Who it is written for">
               <input
@@ -115,7 +118,7 @@ export default async function AutopilotPage() {
         <div className="space-y-5">
           <Card>
             <h2 className="mb-4 text-[16px] font-medium text-[#1e1e1e]">Try it</h2>
-            <AutopilotRun autoPublish={cfg.auto_publish} />
+            <AutopilotRun />
           </Card>
 
           <Card>
@@ -157,15 +160,9 @@ export default async function AutopilotPage() {
             ) : null}
 
             <p className="mt-4 text-[13px] leading-[1.7] text-muted">
-              The schedule only fires when something calls{" "}
-              <code className="rounded bg-page px-1.5 py-0.5">
-                /api/cron/autopilot
-              </code>
-              . On Vercel that is wired up in{" "}
-              <code className="rounded bg-page px-1.5 py-0.5">vercel.json</code>;
-              anywhere else, point a cron service at it with the{" "}
+              The hourly GitHub Actions workflow needs the{" "}
               <code className="rounded bg-page px-1.5 py-0.5">CRON_SECRET</code>{" "}
-              bearer token.
+              repository secret to match the deployed site. It defaults to the public site URL.
             </p>
           </Card>
         </div>

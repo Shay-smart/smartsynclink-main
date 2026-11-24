@@ -25,10 +25,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const industry = await getIndustry((await params).slug);
-  if (!industry) return {};
+  if (!industry?.published) return {};
   return {
     title: `${industry.name} — SmartSyncLink`,
     description: industry.excerpt || industry.data.hero.body,
+    alternates: { canonical: `/industries/${industry.slug}` },
   };
 }
 

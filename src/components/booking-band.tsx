@@ -57,7 +57,7 @@ export function BookingBand({
       </div>
 
       <div className="relative -mb-px h-[215px] self-end max-lg:order-last">
-        <Art className="absolute bottom-0 left-1/2 h-full w-auto -translate-x-1/2" />
+        <Art className="absolute inset-0 h-full w-full" />
       </div>
 
       <div className="flex flex-col gap-3 whitespace-nowrap lg:w-[220px]">

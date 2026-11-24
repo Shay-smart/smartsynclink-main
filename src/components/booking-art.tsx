@@ -40,7 +40,7 @@ export function BookingArt({ className = "" }: { className?: string }) {
   return (
     <svg
       ref={ref}
-      viewBox="0 0 360 215"
+      viewBox="0 -16 360 292"
       className={className}
       aria-hidden="true"
       fill="none"

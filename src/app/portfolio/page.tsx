@@ -10,6 +10,7 @@ import type { CaseStudy } from "@/content/portfolio";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/portfolio" },
   title: "Our Work — SmartSyncLink",
   description:
     "The connected system — AI on the phones, one inbox, funnels and follow-up — built and running in real businesses.",

@@ -27,17 +27,19 @@ export async function saveAutopilot(a: Partial<Autopilot>) {
       enabled = ${next.enabled}, every_hours = ${next.every_hours},
       topics = ${next.topics}, tone = ${next.tone}, audience = ${next.audience},
       words = ${next.words}, auto_publish = ${next.auto_publish},
+      next_run_at = case when every_hours <> ${next.every_hours} and last_run_at is not null
+        then last_run_at + make_interval(hours => ${next.every_hours})
+        else next_run_at end,
       model = ${next.model}, updated_at = now()
     where id = 1`;
 }
 
 /** Marks a run as finished, and schedules the next one from *now*. */
 export async function recordRun(error: string | null) {
-  const { every_hours } = await getAutopilot();
   await sql`
     update blog_autopilot set
       last_run_at = now(),
-      next_run_at = now() + make_interval(hours => ${every_hours}),
+      next_run_at = now() + make_interval(hours => every_hours),
       last_error  = ${error}
     where id = 1`;
 }

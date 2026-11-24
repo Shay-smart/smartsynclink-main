@@ -16,6 +16,7 @@
 const BASE = "https://services.leadconnectorhq.com";
 const CALENDARS = "2021-04-15";
 const CONTACTS = "2021-07-28";
+const FORM_TIMEOUT_MS = 6000;
 
 /** GHL ids are opaque alphanumeric strings; anything else never reaches a URL. */
 export const isGhlId = (value: string) => /^[A-Za-z0-9_-]{8,64}$/.test(value);
@@ -27,6 +28,7 @@ export class GhlError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly code?: string,
   ) {
     super(message);
   }
@@ -34,7 +36,7 @@ export class GhlError extends Error {
 
 async function call<T>(
   path: string,
-  { version, method = "GET", body }: { version: string; method?: string; body?: unknown },
+  { version, method = "GET", body, timeoutMs }: { version: string; method?: string; body?: unknown; timeoutMs?: number },
 ): Promise<T> {
   const response = await fetch(`${BASE}${path}`, {
     method,
@@ -46,6 +48,7 @@ async function call<T>(
     },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
+    signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
   });
 
   // an upstream 502 comes back as HTML, so the parse has to be allowed to fail
@@ -58,10 +61,12 @@ async function call<T>(
   }
 
   if (!response.ok) {
-    const detail = (data as { message?: string | string[] }).message;
+    const failure = data as { message?: string | string[]; code?: string } | null;
+    const detail = failure?.message;
     throw new GhlError(
       `${method} ${path} failed: ${Array.isArray(detail) ? detail.join(", ") : detail || response.statusText}`,
       response.status,
+      failure?.code,
     );
   }
   return data as T;
@@ -140,7 +145,11 @@ export async function upsertContact(person: {
 
 /** A note on a contact: what someone wrote in a website form. */
 export async function addNote(contactId: string, body: string) {
-  await call(`/contacts/${contactId}/notes`, { version: CONTACTS, method: "POST", body: { body } });
+  await call(`/contacts/${contactId}/notes`, { version: CONTACTS, method: "POST", body: { body }, timeoutMs: FORM_TIMEOUT_MS });
+}
+
+export async function addContactTags(contactId: string, tags: string[]) {
+  await call(`/contacts/${contactId}/tags`, { version: CONTACTS, method: "POST", body: { tags }, timeoutMs: FORM_TIMEOUT_MS });
 }
 
 /**
@@ -158,6 +167,7 @@ export async function subscribeContact(
   const data = await call<{ contact?: { id?: string } }>("/contacts/upsert", {
     version: CONTACTS,
     method: "POST",
+    timeoutMs: FORM_TIMEOUT_MS,
     body: {
       locationId: process.env.GHL_LOCATION_ID,
       name: person.name,
@@ -172,10 +182,37 @@ export async function subscribeContact(
 
   const id = data.contact?.id;
   if (!id) throw new GhlError("contact upsert returned no id", 502);
-  if (tags.length) {
-    await call(`/contacts/${id}/tags`, { version: CONTACTS, method: "POST", body: { tags } });
-  }
+  if (tags.length) await addContactTags(id, tags);
   return id;
+}
+
+export async function createInquiryOpportunity(
+  contactId: string,
+  name: string,
+  pipelineId: string,
+  pipelineStageId: string,
+) {
+  try {
+    const result = await call<{ opportunity?: { id?: string } }>("/opportunities", {
+      version: "v3",
+      method: "POST",
+      timeoutMs: FORM_TIMEOUT_MS,
+      body: {
+        locationId: process.env.GHL_LOCATION_ID,
+        pipelineId,
+        pipelineStageId,
+        contactId,
+        name: `Blog inquiry · ${name}`,
+        status: "open",
+      },
+    });
+    if (!result.opportunity?.id) throw new GhlError("opportunity creation returned no id", 502);
+  } catch (error) {
+    // Keep the existing opportunity in its current stage when this contact inquires again.
+    if (!(error instanceof GhlError && error.status === 400 && error.code === "OPPORTUNITY_NO_DUPLICATE")) {
+      throw error;
+    }
+  }
 }
 
 export async function createAppointment(appointment: {

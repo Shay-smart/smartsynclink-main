@@ -433,6 +433,7 @@ export type ChatState = {
   phase: "incoming" | "typing" | "sent";
   typed: string;
   read: number[];
+  leadPending?: boolean;
 };
 export const STATIC_CHAT: ChatState = { active: 0, phase: "incoming", typed: "", read: [] };
 
@@ -646,6 +647,7 @@ export function SuiteDashboard({
   const replies = repliesFor(story);
   const { account } = STORIES[story];
   const top = THREADS[chat.active] ?? THREADS[0];
+  const inboxOffset = chat.leadPending ? 1 : 0;
   // handles like "nadia2209" have no surname to split off
   const [first, ...rest] = top.name.replace(/\.\.\.$/, "").split(" ");
   const surname = rest.length && !/\d/.test(top.name) ? rest.join(" ") : "--";
@@ -783,7 +785,7 @@ export function SuiteDashboard({
         {/* the open thread's outline slides to whichever row is live */}
         <Box
           x={0}
-          y={chat.active * PITCH}
+          y={(chat.active - inboxOffset) * PITCH}
           w={329}
           h={PITCH}
           style={{
@@ -798,10 +800,13 @@ export function SuiteDashboard({
             key={t.name}
             a="row"
             x={0}
-            y={i * PITCH}
+            y={(i - inboxOffset) * PITCH}
             w={329}
             h={PITCH}
-            style={{ borderBottom: i < THREADS.length - 1 ? `1px solid ${LINE}` : undefined }}
+            style={{
+              borderBottom: i < THREADS.length - 1 ? `1px solid ${LINE}` : undefined,
+              transition: "top .45s cubic-bezier(.22,1,.36,1)",
+            }}
           >
             <Check x={23} y={32} />
             <Avatar face={t.face} channel={t.channel} x={50} y={32} d={24} badge={12} />
@@ -1157,7 +1162,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
 export function SuitePhone({
   idPrefix,
   chat = STATIC_CHAT,
-  /** Drawn over the app, inside the frame: the website she books from, and the ping. */
+  /** Drawn over the app, inside the frame. */
   overlay,
   story = "medspa",
 }: {
@@ -1168,6 +1173,7 @@ export function SuitePhone({
 }) {
   const THREADS = THREADS_BY[story];
   const replies = repliesFor(story);
+  const inboxOffset = chat.leadPending ? 1 : 0;
   const ROW = 74;
   return (
     <PhoneFrame>
@@ -1212,7 +1218,7 @@ export function SuitePhone({
         <Box x={0} y={198} w={308} h={376} style={{ overflow: "hidden" }}>
           <Box
             x={0}
-            y={chat.active * ROW}
+            y={(chat.active - inboxOffset) * ROW}
             w={308}
             h={ROW}
             style={{ background: "#EFF6FF", transition: "top .45s cubic-bezier(.22,1,.36,1)" }}
@@ -1222,9 +1228,10 @@ export function SuitePhone({
               key={t.name}
               a="prow"
               x={0}
-              y={i * ROW}
+              y={(i - inboxOffset) * ROW}
               w={308}
               h={ROW}
+              style={{ transition: "top .45s cubic-bezier(.22,1,.36,1)" }}
             >
               <Avatar face={t.face} channel={t.channel} x={36} y={37} d={40} badge={16} />
               <T

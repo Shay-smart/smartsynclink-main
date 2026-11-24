@@ -1,172 +1,104 @@
-import type { Bullet, HomeContent } from "@/content/home";
-import { Reveal } from "../reveal";
+import { defaultHomeContent, type Bullet, type HomeContent } from "@/content/home";
 import { AssistantOrb } from "../assistant-orb";
 import { BookingBand } from "../booking-band";
-import { CampaignTile } from "../campaign-motion";
-import { SuiteLockup, SuiteMark } from "../suite-logo";
-import { Button, CheckSolid, Container } from "../ui";
+import { CampaignMotion } from "../campaign-motion";
+import { Reveal } from "../reveal";
+import { Button, CheckSolid, Container, Media } from "../ui";
 import { SuiteStage } from "./suite";
 
-/**
- * The same mark on every feature card, so the three read as one product rather
- * than three. Blue on the light cards, which is the mark's own colour; the
- * gradient tile beside them carries the white lockup instead.
- *
- * `id` has to differ per card: the mark's gradient is referenced by id, and
- * Chrome paints the second of two matching ids from the first.
- */
-function SuiteBadge({ id }: { id: string }) {
+function FeaturePoints({ bullets }: { bullets: Bullet[] }) {
+  if (!bullets.length) return null;
   return (
-    <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-brand/8 px-3 py-1.5">
-      <SuiteMark id={id} size={18} />
-      <span className="text-[13px] font-medium tracking-[-0.01em] text-brand">
-        SmartSync Suite
-      </span>
-    </span>
-  );
-}
-
-function FeatureList({ bullets }: { bullets: Bullet[] }) {
-  return (
-    <ul>
-      {bullets.map((bullet) => (
-        <li key={bullet.title} className="mb-[16px] last:mb-0">
-          <div className="flex items-center gap-[13px] mb-[8px]">
-            <CheckSolid className="size-[19px] shrink-0 text-ink" />
-            <p className="text-[20px] font-medium tracking-[-0.01em] text-ink">
-              {bullet.title}
-            </p>
-          </div>
-          {bullet.body ? (
-            <p className="text-[15px] leading-[136%] text-[#1E1E1E]">
-              {bullet.body}
-            </p>
-          ) : null}
+    <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5">
+      {bullets.map(({ title }) => (
+        <li key={title} className="flex items-center gap-2 text-sm leading-snug text-ink">
+          <CheckSolid className="size-[15px] shrink-0 text-brand" />
+          {title}
         </li>
       ))}
     </ul>
   );
 }
 
+const titleClass = "text-pretty text-[29px] font-medium leading-[1.1] tracking-[-0.038em] text-ink sm:text-[34px]";
+const bodyClass = "mt-2 max-w-[48ch] text-[15px] leading-relaxed text-muted";
+
 export function Bento({ data }: { data: HomeContent["bento"] }) {
-  const booking = data.booking;
+  const { intro, voice, inbox, campaigns, booking } = data;
+  const voiceImage = voice.image?.src ? voice.image : defaultHomeContent.bento.voice.image;
+  const inboxImage = inbox.image?.src ? inbox.image : defaultHomeContent.bento.inbox.image;
 
   return (
-    <section id="solutions" className="py-14 md:py-24 lg:py-28">
+    <section id="solutions" className="border-y border-line bg-white py-10 md:py-16 lg:py-20">
       <Container>
-        <Reveal className="grid gap-[16px] lg:grid-cols-12" stagger={0.14}>
-          <BookingBand booking={booking} className="lg:col-span-12" />
+        <BookingBand booking={booking} />
 
-          {/* complete solution — gradient card */}
-          <article className="flex flex-col overflow-hidden rounded-[16px] bg-gradient-to-r from-[#052EFF] to-[#3300EA] px-5.5 pt-6 pb-0 text-white lg:col-span-4">
-            <span className="w-fit rounded-full bg-white/20 px-3.5 py-1.5 text-[16px] font-normal">
-              {data.intro.eyebrow}
-            </span>
-            <h2 className="mt-4 text-[24px] font-medium leading-[1.22] tracking-[-0.02em]">
-              {data.intro.heading}
+        <Reveal className="mt-10 grid grid-cols-[minmax(0,1fr)_80px] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_150px] sm:gap-6 md:mt-14 md:grid-cols-[minmax(0,1fr)_190px]">
+          <div>
+            <h2 className="text-balance text-[37px] font-medium leading-[1.03] tracking-[-0.05em] text-ink sm:text-[53px] lg:text-[63px]">
+              {intro.eyebrow || intro.heading}
             </h2>
-            <p className="mt-4 mb-4 text-[16px] leading-[136%] text-white">
-              {data.intro.body}
-            </p>
-            <AssistantOrb />
-          </article>
-
-          {/* smart voice ai */}
-          <article className="flex flex-col rounded-[16px] bg-surface p-9 lg:col-span-8">
-            <SuiteBadge id="bento-badge-voice" />
-            <h2 className="text-[26px] font-medium tracking-[-0.02em] text-ink">
-              {data.voice.heading}
-            </h2>
-            <p className="mt-3 max-w-[68ch] text-[16px] leading-[136%] text-[#1E1E1E]">
-              {data.voice.body}
-            </p>
-            <FeatureList bullets={data.voice.bullets} />
-            <Button cta={data.voice.cta} className="mt-9 w-fit" />
-          </article>
-
-          {/* smart inbox — copy */}
-          <article className="flex flex-col rounded-[26px] bg-surface p-[20px] lg:col-span-3">
-            <SuiteBadge id="bento-badge-inbox" />
-            <h2 className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink">
-              {data.inbox.heading}
-            </h2>
-            <p className="mt-2 mb-8 text-[16px] leading-[136%] text-[#1E1E1E]">
-              {data.inbox.body}
-            </p>
-            <FeatureList bullets={data.inbox.bullets} />
-            <Button cta={data.inbox.cta} className="mt-8 w-fit" />
-          </article>
-
-          {/* smart inbox — the product itself, drawn, where the screenshot was */}
-          <div className="flex flex-col overflow-clip rounded-[16px] bg-gradient-to-r from-[#052EFF] to-[#3300EA] p-6 lg:col-span-6">
-            <SuiteLockup id="bento-suite-lockup" size={30} inverse />
-            {/* wider than the tile, clipped by its right edge. The desktop scene on a
-                phone too: the Suite section right below already plays the phone
-                on its own, and the same phone twice read as one section repeated */}
-            <div className="mt-auto pt-8">
-              <SuiteStage idPrefix="bento-stage" layout="tile" className="w-[170%] max-w-none md:w-[150%]" />
-            </div>
+            {intro.body ? <p className="mt-4 max-w-[56ch] text-[16px] leading-relaxed text-muted">{intro.body}</p> : null}
           </div>
+          <div className="relative isolate grid w-full place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-brand-blue to-brand p-1.5 sm:rounded-[20px] sm:p-3 md:p-4">
+            {intro.image?.src ? (
+              <Media image={intro.image} variant="plain" sizes="190px" fit="contain" className="aspect-square w-full" />
+            ) : (
+              <AssistantOrb />
+            )}
+          </div>
+        </Reveal>
 
-          {/* campaigns — the tile teases it, its own section below explains it.
-              The picture comes from the content now; it used to be a URL
-              hardcoded in the class, so the field in the builder did nothing.
-              Every so often the copy steps aside and the feature plays in its
-              place — see CampaignTile. */}
-          <CampaignTile
-            className="relative z-10 flex flex-col overflow-hidden rounded-[26px] bg-surface bg-cover bg-center lg:col-span-3"
-            style={
-              data.campaigns.image?.src
-                ? { backgroundImage: `url("${data.campaigns.image.src}")` }
-                : undefined
-            }
-          >
-            {/* the photograph reads as a band across the top now: the card
-                carries points like its siblings, and they need a plain ground */}
-            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white/0 via-white/85 to-white" />
-            <div data-tile="copy" className="flex flex-1 flex-col justify-end p-[20px]">
-              <SuiteBadge id="bento-badge-campaigns" />
-              <h2 className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink">
-                {data.campaigns.heading}
-              </h2>
-              <p className="mt-2 mb-8 text-[16px] leading-[136%] text-[#1E1E1E]">
-                {data.campaigns.body}
-              </p>
-              <FeatureList bullets={data.campaigns.bullets} />
-              {/* holds the button's place in the copy; the button itself sits
-                  outside it so it stays put while the copy fades */}
-              {data.campaigns.cta?.href ? <span aria-hidden="true" className="mt-8 block h-12" /> : null}
+        <Reveal className="mt-7 grid gap-5 lg:grid-cols-[1.07fr_0.93fr]" stagger={0.09}>
+          <article className="relative isolate flex flex-col overflow-hidden rounded-[24px] border border-line bg-surface p-4 sm:min-h-[480px] sm:items-end sm:justify-end sm:bg-ink sm:p-8">
+            <div className="-mx-4 -mt-4 aspect-[1.68] sm:absolute sm:inset-0 sm:-z-20 sm:m-0 sm:aspect-auto">
+              <Media image={voiceImage} variant="plain" sizes="(max-width: 1023px) 100vw, 55vw" className="h-full w-full [&_img]:object-[45%_65%]" />
             </div>
+            <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-t from-ink/48 via-ink/12 to-transparent sm:block" />
+            <div className="relative -mt-5 rounded-[18px] bg-white/97 p-5 shadow-lift sm:mt-0 sm:max-w-[40ch] sm:p-6">
+              <h3 className={titleClass}>{voice.heading}</h3>
+              <p className={bodyClass}>{voice.body}</p>
+              <FeaturePoints bullets={voice.bullets} />
+              <Button cta={voice.cta} variant="outline" className="mt-5 w-fit" />
+            </div>
+          </article>
 
-            {/* Learn More, in its place under the copy. When the feature starts
-                playing, the label folds into an arrow right there, then the
-                arrow slides to the bottom-right corner, above the drawing, so
-                anyone watching can still go to the section. On the way back it
-                slides home first, then unfolds. CampaignTile sets
-                data-cta="arrow" on the tile; the timing is .tile-cta in globals.css. */}
-            {data.campaigns.cta?.href ? (
-              <a
-                href={data.campaigns.cta.href}
-                data-fill=""
-                style={{ "--fill": "#6c31e9" } as React.CSSProperties}
-                className="tile-cta absolute z-10 inline-flex h-12 items-center justify-center overflow-hidden rounded-full bg-gradient-to-r from-[#052EFF] to-[#3300EA] text-[16px] font-medium whitespace-nowrap text-white shadow-[0_10px_20px_-12px_rgba(5,46,255,.9)] hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-              >
-                <span className="tile-cta-label">{data.campaigns.cta.label}</span>
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  className="tile-cta-arrow h-5 shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </a>
-            ) : null}
-          </CampaignTile>
+          <article className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-brand/12 bg-gradient-to-b from-brand-soft/80 to-white">
+            <div className="p-6 pb-5 sm:p-8 sm:pb-6">
+              <h3 className={titleClass}>{inbox.heading}</h3>
+              <p className={bodyClass}>{inbox.body}</p>
+              <FeaturePoints bullets={inbox.bullets} />
+              <Button cta={inbox.cta} variant="outline" className="mt-5 w-fit" />
+            </div>
+            <div className="relative isolate mx-4 mt-auto min-h-[210px] overflow-hidden rounded-[16px] sm:mx-6 sm:min-h-[260px]">
+              <div className="absolute inset-0">
+                <Media image={inboxImage} variant="plain" sizes="(max-width: 1023px) 100vw, 44vw" className="h-full w-full [&_img]:object-[66%_center]" />
+              </div>
+              <div className="absolute bottom-3 left-3 w-[48%] max-w-[230px] rounded-[12px] border border-white/85 bg-white/90 px-1.5 py-2 shadow-lift sm:bottom-4 sm:left-4">
+                <SuiteStage idPrefix="bento-stage" layout="tile" className="w-full" />
+              </div>
+            </div>
+            <div className="h-4 sm:h-6" />
+          </article>
+        </Reveal>
+
+        <Reveal className="mt-5">
+          <article className="grid overflow-hidden rounded-[24px] border border-line bg-page lg:grid-cols-[0.82fr_1.18fr]">
+            <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+              <h3 className={titleClass}>{campaigns.heading}</h3>
+              <p className={bodyClass}>{campaigns.body}</p>
+              <FeaturePoints bullets={campaigns.bullets} />
+              <Button cta={campaigns.cta} variant="outline" className="mt-5 w-fit" />
+            </div>
+            <div className="relative isolate grid min-w-0 place-items-center overflow-hidden bg-brand-soft p-4 sm:p-6">
+              {campaigns.image?.src ? (
+                <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-[0.10]">
+                  <Media image={campaigns.image} variant="plain" sizes="(max-width: 1023px) 100vw, 58vw" className="h-full w-full" />
+                </div>
+              ) : null}
+              <CampaignMotion layout="wide" className="w-full max-w-[565px]" />
+            </div>
+          </article>
         </Reveal>
       </Container>
     </section>

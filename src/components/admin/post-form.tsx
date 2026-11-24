@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { BLOG_CATEGORIES } from "@/lib/blog-categories";
 import type { Post } from "@/lib/posts";
 import { savePostAction } from "@/app/admin/actions";
 import { AiBtn, AiChoices, AiError, useAssist } from "./ai";
@@ -119,7 +120,7 @@ export function PostForm({ post }: { post: Post | null }) {
               className={inputClass}
             />
           </Field>
-          <Field label="Tags" hint="Comma separated.">
+          <Field label="Tags" hint={`Separate tags with commas. Include a blog category to assign it (${BLOG_CATEGORIES.map((category) => category.name).join(", ")}).`}>
             <input
               name="tags"
               value={tags}

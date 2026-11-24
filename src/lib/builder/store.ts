@@ -1,4 +1,5 @@
 import type { GlobalContent } from "@/content/global";
+import { industrySolutions } from "@/content/industry-solutions";
 import {
   fill,
   getBlogContent,
@@ -97,11 +98,14 @@ export async function defaultLayout(pageKey: string): Promise<Layout> {
     const found = await getIndustry(pageKey.slice("industry:".length));
     const d = found?.data;
     if (!d) return seeded([["industryHero"], ["finalCta"]]);
+    const solutions = industrySolutions[pageKey];
     return seeded([
       ["industryHero", d.hero],
+      ...(solutions ? ([["industrySolutions", solutions]] as [string, unknown][]) : []),
       ["industryProblem", d.problem],
       ["industryJourney", d.journey],
       ["industryReels", d.reels],
+      ...(solutions ? ([["site"]] as [string][]) : []),
       ...(d.showcase.suite ? ([["suite"]] as [string][]) : []),
       ...(d.showcase.funnel ? ([["funnel"]] as [string][]) : []),
       ["steps"],
@@ -120,6 +124,7 @@ export async function defaultLayout(pageKey: string): Promise<Layout> {
         ["bento", h.bento],
         ["suite"],
         ["funnel"],
+        ["site"],
         ["industries", h.industries],
         ["steps"],
         ["pricing"],
@@ -160,7 +165,14 @@ async function defaultBlocks(): Promise<Blocks> {
 export async function getLayout(pageKey: string, mode: Mode): Promise<Layout> {
   const row = await readRow<Layout>(`layout:${pageKey}`);
   const chosen = (mode === "draft" ? (row.draft ?? row.published) : row.published) ?? (await defaultLayout(pageKey));
-  return normalise(chosen);
+  const layout = normalise(chosen);
+  const solutions = industrySolutions[pageKey];
+  const heroIndex = layout.sections.findIndex((section) => section.type === "industryHero");
+  if (solutions && heroIndex !== -1 && !layout.sections.some((section) => section.type === "industrySolutions")) {
+    // Existing published and draft layouts predate this section.
+    layout.sections.splice(heroIndex + 1, 0, newSection("industrySolutions", solutions, "industry-solutions"));
+  }
+  return layout;
 }
 
 export async function getBlocks(mode: Mode): Promise<Blocks> {

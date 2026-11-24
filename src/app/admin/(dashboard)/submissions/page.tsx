@@ -5,9 +5,15 @@ export const dynamic = "force-dynamic";
 
 const FORM = { footer: "Footer newsletter", blog: "Blog inquiry" } as const;
 const GHL = {
-  sent: { tone: "good", label: "In GHL" },
+  sent: { tone: "good", label: "GHL synced" },
   failed: { tone: "warn", label: "GHL failed" },
   off: { tone: "neutral", label: "GHL not connected" },
+} as const;
+const EMAIL = {
+  pending: { tone: "neutral", label: "Email pending" },
+  sent: { tone: "good", label: "Email sent" },
+  failed: { tone: "warn", label: "Email failed" },
+  off: { tone: "neutral", label: "Email unconfigured" },
 } as const;
 
 function when(date: string) {
@@ -21,7 +27,7 @@ export default async function SubmissionsPage() {
     <>
       <PageHeader
         title="Form submissions"
-        subtitle="Everything sent from the website's forms, newest first. Each one also goes to GHL as a contact: the footer's tagged newsletter, the blog's tagged website-inquiry."
+        subtitle="Website submissions, newest first. Blog inquiries show delivery status for the GHL pipeline and the team inbox."
       />
 
       {submissions.length ? (
@@ -42,7 +48,10 @@ export default async function SubmissionsPage() {
                     </p>
                   </div>
                   <Pill tone="neutral">{FORM[s.form]}</Pill>
-                  <Pill tone={GHL[s.ghl].tone}>{GHL[s.ghl].label}</Pill>
+                  <Pill tone={GHL[s.ghl].tone}>
+                    {s.ghl === "sent" && s.emailDelivery ? "In GHL pipeline" : GHL[s.ghl].label}
+                  </Pill>
+                  {s.emailDelivery ? <Pill tone={EMAIL[s.emailDelivery].tone}>{EMAIL[s.emailDelivery].label}</Pill> : null}
                   <span className="w-[120px] text-right text-[13px] text-muted">{when(s.createdAt)}</span>
                 </div>
                 {s.message ? <p className="mt-2 text-[14px] leading-relaxed text-[#1e1e1e]">{s.message}</p> : null}

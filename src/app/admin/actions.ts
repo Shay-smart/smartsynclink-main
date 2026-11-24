@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { generatePost } from "@/lib/ai";
 import { getAutopilot, recordRun, saveAutopilot } from "@/lib/autopilot";
+import { blogCategoryForTag } from "@/lib/blog-categories";
+import { writeAutopilotPost } from "@/lib/blog-writer";
 import {
   saveBlogContent,
   saveGlobalContent,
@@ -265,14 +266,14 @@ export async function saveAutopilotAction(form: FormData) {
   await requireAdmin();
   await saveAutopilot({
     enabled: bool(form, "enabled"),
-    every_hours: Math.max(1, num(form, "every_hours", 24)),
+    every_hours: Math.max(1, Math.round(num(form, "every_hours", 24))),
     topics: str(form, "topics")
       .split("\n")
       .map((t) => t.trim())
       .filter(Boolean),
     tone: str(form, "tone"),
     audience: str(form, "audience"),
-    words: Math.max(200, num(form, "words", 900)),
+    words: Math.max(200, Math.round(num(form, "words", 900))),
     auto_publish: bool(form, "auto_publish"),
   });
   revalidatePath("/admin/autopilot");
@@ -325,32 +326,16 @@ export async function runAutopilotAction(form: FormData) {
   await requireAdmin();
   const cfg = await getAutopilot();
   const topic = str(form, "topic");
+  const category = blogCategoryForTag(str(form, "category"));
 
   try {
-    const posts = await listPosts(true);
-    const recent = posts.slice(0, 10).map((p) => p.title);
-    const draft = await generatePost(cfg, { topic, avoidTitles: recent });
-    // a post without a photograph still ships; this never throws. The covers
-    // already in use are passed so this one does not repeat any of them.
-    const cover = await findCover(
-      coverQueries(draft.tags),
-      posts.map((p) => p.cover).filter(Boolean),
-    );
-    await upsertPost({
-      title: draft.title,
-      excerpt: draft.excerpt,
-      body: draft.body_markdown,
-      tags: draft.tags,
-      cover: cover ?? "",
-      status: cfg.auto_publish ? "published" : "draft",
-      source: "autopilot",
-    });
+    const post = await writeAutopilotPost(cfg, { topic, category });
     await recordRun(null);
     revalidatePath("/blog");
     revalidatePath("/blog/[slug]", "page");
     revalidatePath("/admin/blog");
     revalidatePath("/admin/autopilot");
-    return { ok: true as const, title: draft.title };
+    return { ok: true as const, title: post.title, category: post.category, status: post.status };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await recordRun(message);

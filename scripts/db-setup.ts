@@ -136,7 +136,7 @@ await sql`create index if not exists bookings_recent_idx on bookings (created_at
 /* ----------------------------------------------------- form submissions -- */
 
 // Every website form submission (footer newsletter, blog inquiry), listed in
-// the admin. GHL gets the contact too; `ghl` records whether it did.
+// the admin. Delivery status records the GHL sync and the blog inquiry email.
 await sql`
   create table if not exists form_submissions (
     id         uuid primary key default gen_random_uuid(),
@@ -151,6 +151,7 @@ await sql`
     ghl        text not null default 'off',
     created_at timestamptz not null default now()
   )`;
+await sql`alter table form_submissions add column if not exists email_delivery text`;
 await sql`create index if not exists form_submissions_recent_idx on form_submissions (created_at desc)`;
 
 /* ------------------------------------------------------------ ai config -- */

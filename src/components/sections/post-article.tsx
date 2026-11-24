@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { BlogContent } from "@/content/blog";
 import type { GlobalContent } from "@/content/global";
+import { blogCategoriesForPost } from "@/lib/blog-categories";
 import { formatDate } from "@/lib/format";
 import type { Post } from "@/lib/posts";
 import { tableOfContents } from "@/lib/toc";
 import { NewsletterBand, PostTile } from "../blog/parts";
+import { blogFilterHref } from "../blog/filters";
 import { TableOfContents } from "../blog/toc";
 import { Prose } from "../prose";
 import { Media } from "../ui";
@@ -32,6 +34,7 @@ export function PostArticle({
   newsletter?: GlobalContent["footer"]["newsletter"];
 }) {
   const toc = tableOfContents(post.body);
+  const categories = blogCategoriesForPost(post);
   const others = all.filter((p) => p.id !== post.id);
   // Same tag first, newest otherwise — a related list that ignores tags is just
   // a second recent list.
@@ -57,8 +60,16 @@ export function PostArticle({
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[760px_360px]">
           <div className="min-w-0">
-            {post.tags[0] ? (
-              <p className="text-[13px] font-semibold tracking-[0.08em] text-brand-blue uppercase">— {post.tags[0]}</p>
+            {categories.length ? (
+              <ul aria-label="Article categories" className="flex flex-wrap gap-2">
+                {categories.map((category) => (
+                  <li key={category.name}>
+                    <Link href={blogFilterHref(category.name, "")} className="rounded-full bg-brand-soft px-3.5 py-1.5 text-[13px] font-medium text-brand-blue hover:underline">
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             ) : null}
 
             <h1 className="mt-4 text-[36px] leading-[1.14] font-medium tracking-[-0.03em] text-ink sm:text-[48px] lg:text-[56px]">
@@ -89,20 +100,6 @@ export function PostArticle({
               <Prose markdown={post.body} />
             </div>
 
-            {post.tags.length ? (
-              <ul className="mt-12 flex flex-wrap gap-2 border-t border-line pt-8">
-                {post.tags.map((tag) => (
-                  <li key={tag}>
-                    <Link
-                      href={`/blog?tag=${encodeURIComponent(tag)}`}
-                      className="block rounded-full bg-surface px-3.5 py-1.5 text-[13px] text-[#1E1E1E] transition-colors hover:text-brand"
-                    >
-                      {tag}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
 
           {/* the contents card follows the reader down the article */}

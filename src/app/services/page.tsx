@@ -9,6 +9,7 @@ import { listServices } from "@/lib/services";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/services" },
   title: "Services — SmartSyncLink",
   description: "What SmartSyncLink sets up and runs for your business.",
 };

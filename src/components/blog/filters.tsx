@@ -1,5 +1,16 @@
+import Form from "next/form";
 import Link from "next/link";
+import { BLOG_CATEGORIES, type BlogCategory } from "@/lib/blog-categories";
 import { LinkPending } from "./link-pending";
+
+export function blogFilterHref(tag: BlogCategory["name"] | null, query: string, page = 1) {
+  const params = new URLSearchParams();
+  if (tag) params.set("tag", tag);
+  if (query) params.set("q", query);
+  if (page > 1) params.set("page", String(page));
+  const search = params.toString();
+  return search ? `/blog?${search}` : "/blog";
+}
 
 /**
  * Category pills and pagination.
@@ -8,41 +19,6 @@ import { LinkPending } from "./link-pending";
  * every filtered page shareable and crawlable, and the blog index stays a
  * server component with no JavaScript of its own.
  */
-
-export function TagFilter({
-  tags,
-  active,
-  allLabel,
-}: {
-  tags: string[];
-  active: string | null;
-  allLabel: string;
-}) {
-  const pill = (on: boolean) =>
-    `rounded-full px-4 py-2 text-[13px] transition-colors ${
-      on
-        ? "bg-gradient-to-r from-[#052EFF] to-[#3300EA] text-white"
-        : "bg-surface text-[#1E1E1E] hover:bg-black/[0.06]"
-    }`;
-
-  return (
-    <nav aria-label="Article categories" className="flex flex-wrap gap-2.5">
-      <Link href="/blog" className={pill(!active)}>
-        {allLabel}
-      </Link>
-      {tags.map((tag) => (
-        <Link
-          key={tag}
-          href={`/blog?tag=${encodeURIComponent(tag)}`}
-          className={pill(active === tag)}
-          aria-current={active === tag ? "page" : undefined}
-        >
-          {tag}
-        </Link>
-      ))}
-    </nav>
-  );
-}
 
 /**
  * Numbered pages with an ellipsis once the run gets long.
@@ -160,40 +136,17 @@ export function SearchBox({
   );
 }
 
-/* ---------------------------------------------------------------------------
-   The dark bar under the /blog title: category tabs left, search right.
-
-   The active tab is a full-height block, not a pill — it runs the whole 72px
-   of the bar and meets the content below it, which is what makes the bar read
-   as a set of tabs rather than a row of buttons.
---------------------------------------------------------------------------- */
-
 export function TabRow({
-  tags,
   active,
-  allLabel,
   placeholder,
   query = "",
 }: {
-  tags: string[];
-  active: string | null;
-  allLabel: string;
+  active: BlogCategory | undefined;
   placeholder: string;
   query?: string;
 }) {
-  // The top few tags only (most-used first), the rest folded behind one pill —
-  // every tag at once filled the screen before the first post. The active tag
-  // stays in view even when it is not a top one. <details>, so it opens with
-  // no script and the page stays a server component.
-  const top = tags.slice(0, TOP_TAGS);
-  const rest = tags.slice(TOP_TAGS);
-  const shown = active && rest.includes(active) ? [...top, active] : top;
-  const more = rest.filter((t) => t !== active);
-
-  // rounded pills, the same shape the tag filter and every button on the site
-  // already use — a full-height tab block is the reference's language, not ours
   const tab = (on: boolean) =>
-    `relative flex shrink-0 items-center rounded-full px-4 py-2.5 text-[15px] font-medium whitespace-nowrap transition-colors ${
+    `cursor-pointer rounded-full px-4 py-2.5 text-[15px] font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
       on
         ? "bg-gradient-to-r from-[#052EFF] to-[#3300EA] text-white"
         : "bg-surface text-[#1E1E1E] hover:bg-black/[0.06]"
@@ -201,55 +154,34 @@ export function TabRow({
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-5 pt-10 md:flex-row md:items-start md:justify-between md:gap-6">
-      {/* The tags wrap onto a second line rather than scrolling sideways.
-          Scrolling here was wrong twice over: the scrollbar was hidden, so with
-          a mouse there was no way to reach the tags past the edge at all, and
-          sharing one row with the search box left neither enough width — the
-          box shrank to a stub while the tags still overflowed the page. */}
-      <nav
+      <div
+        role="group"
         aria-label="Article categories"
         className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5"
       >
-        <Link href="/blog" className={tab(!active)}>
-          {allLabel}
-          <LinkPending shape="pill" />
-        </Link>
-        {shown.map((t) => (
-          <TagLink key={t} tag={t} on={active === t} className={tab(active === t)} />
-        ))}
-        {more.length ? (
-          <details className="group/more open:basis-full">
-            <summary className={`${tab(false)} w-fit cursor-pointer list-none text-brand [&::-webkit-details-marker]:hidden`}>
-              <span className="group-open/more:hidden">+ {more.length} more topics</span>
-              <span className="hidden group-open/more:inline">Show fewer topics</span>
-            </summary>
-            <div className="mt-2.5 flex flex-wrap gap-2.5">
-              {more.map((t) => (
-                <TagLink key={t} tag={t} on={false} className={tab(false)} />
-              ))}
-            </div>
-          </details>
-        ) : null}
-      </nav>
+        {BLOG_CATEGORIES.map((category) => {
+          const selected = category === active;
+          return (
+            <Form key={category.name} action="/blog" scroll={false}>
+              {query ? <input type="hidden" name="q" value={query} /> : null}
+              {!selected ? <input type="hidden" name="tag" value={category.name} /> : null}
+              <button type="submit" aria-pressed={selected} className={tab(selected)}>
+                {category.name}
+              </button>
+            </Form>
+          );
+        })}
+      </div>
 
       {/* a fixed width, not a share of what is left: flex-1 against a row of
           tags gave the box whatever the tags did not want, which was nothing */}
-      <form action="/blog" className="relative w-full shrink-0 md:w-[340px]">
+      <Form action="/blog" scroll={false} className="relative w-full shrink-0 md:w-[340px]">
+        {active ? <input type="hidden" name="tag" value={active.name} /> : null}
         <label className="sr-only" htmlFor="blog-q">
           Search articles
         </label>
-        <svg
-          viewBox="0 0 20 20"
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-5 size-4 -translate-y-1/2 text-muted"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <circle cx="9" cy="9" r="6" />
-          <path d="m13.5 13.5 4 4" strokeLinecap="round" />
-        </svg>
         <input
+          key={query}
           id="blog-q"
           name="q"
           type="search"
@@ -257,20 +189,18 @@ export function TabRow({
           placeholder={placeholder}
           className="h-11 w-full rounded-full bg-surface pr-4 pl-[46px] text-[15px] text-ink outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-brand"
         />
-      </form>
+        <button
+          type="submit"
+          aria-label="Search articles"
+          className="absolute inset-y-0 left-0 grid w-[46px] place-items-center rounded-full text-muted hover:text-brand focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="9" cy="9" r="6" />
+            <path d="m13.5 13.5 4 4" strokeLinecap="round" />
+          </svg>
+        </button>
+      </Form>
     </div>
-  );
-}
-
-/** How many tags the tab row shows before folding the rest away. */
-const TOP_TAGS = 5;
-
-function TagLink({ tag, on, className }: { tag: string; on: boolean; className: string }) {
-  return (
-    <Link href={`/blog?tag=${encodeURIComponent(tag)}`} className={className} aria-current={on ? "page" : undefined}>
-      {tag}
-      <LinkPending shape="pill" />
-    </Link>
   );
 }
 

@@ -5,17 +5,13 @@ import { useRef } from "react";
 import { useGsap } from "@/lib/use-gsap";
 
 /**
- * "Simple systems that actually work" orb — verbatim Figma export as JSX.
+ * "Simple systems that actually work" orb, adapted from the Figma export.
  *
  * The badges ride the dashed guide circle the export already draws
  * (centre 187.423,175.544, r≈170), so the motion reuses those numbers.
  *
- * It is an ARC, not a full circle, and that is forced by the artboard: the
- * circle spans y 5 → 346 but the viewBox is only 263 tall, so ~102px of a
- * full revolution sits outside the canvas and the badges would vanish for a
- * third of every lap. Fitting a whole circle would need r <= 68, which is
- * inside the orb itself. So they sweep the visible top arc and cross-fade at
- * the ends, which reads as continuous travel and keeps every badge on screen.
+ * They sweep the upper arc and cross-fade at the ends. The viewBox includes
+ * the complete guide circle and the badges' furthest edges along that arc.
  *
  * Each badge is wrapped in <g data-orbit="n"> in the markup rather than being
  * paired up at runtime — one node per badge, visible in devtools, and it
@@ -27,7 +23,6 @@ import { useGsap } from "@/lib/use-gsap";
  */
 const ORBIT = { x: 187.423, y: 175.544 };
 const DEG = Math.PI / 180;
-// slightly wider than the badges' own spread so the wrap has somewhere to happen
 const ARC = { from: -196 * DEG, to: -20 * DEG };
 const FADE = 0.07;
 
@@ -44,15 +39,15 @@ export function AssistantOrb() {
       const b = el.getBBox();
       const cx = b.x + b.width / 2;
       const cy = b.y + b.height / 2;
+      const angle = Math.atan2(cy - ORBIT.y, cx - ORBIT.x);
+      const turn = Math.PI * 2;
+      const fromArcStart = (angle - ARC.from + turn) % turn;
       return {
         el,
         cx,
         cy,
         r: Math.hypot(cx - ORBIT.x, cy - ORBIT.y),
-        // phase along the arc, taken from where the export already put it
-        p0:
-          (Math.atan2(cy - ORBIT.y, cx - ORBIT.x) - ARC.from) /
-          (ARC.to - ARC.from),
+        p0: fromArcStart / (ARC.to - ARC.from),
       };
     });
 
@@ -89,12 +84,12 @@ export function AssistantOrb() {
   return (
     <svg
       ref={svgRef}
-      viewBox="0 0 378 263"
+      viewBox="-18 -30 404 388"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="AI assistant with call, message, calendar, chart and chat icons orbiting it"
-      className="mt-auto h-[300px] w-[90%] mx-auto"
+      className="block h-auto w-full"
     >
       <circle
         cx="187.423"

@@ -140,9 +140,11 @@ export function CampaignTile({
   className = "",
   style,
   children,
+  layout = "tile",
 }: {
   className?: string;
   style?: React.CSSProperties;
+  layout?: "tile" | "wide";
   /**
    * The tile's copy, inside a [data-tile="copy"] wrapper; its children fade
    * one by one. Anything outside that wrapper stays, and can restyle itself
@@ -151,7 +153,7 @@ export function CampaignTile({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const L = CAMPAIGN_LAYOUTS.tile;
+  const L = CAMPAIGN_LAYOUTS[layout];
 
   useGsap(ref, (gsap, el) => {
     const q = gsap.utils.selector(el);
@@ -251,7 +253,7 @@ export function CampaignTile({
           style={{ aspectRatio: `${L.w} / ${L.h}`, width: `min(100cqw, calc(100cqh * ${L.w / L.h}))` }}
         >
           <div className="suite-board" style={{ width: L.w, height: L.h, ["--stage-w" as string]: `${L.w}px` }}>
-            <CampaignArt layout="tile" />
+            <CampaignArt layout={layout} />
           </div>
         </div>
       </div>

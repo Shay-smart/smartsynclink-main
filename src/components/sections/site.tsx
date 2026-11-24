@@ -20,8 +20,7 @@ const DESK = { w: PHONE_AT.x + PHONE.w, h: PHONE_AT.y + PHONE.h };
 
 /**
  * SmartSync Site: the website half of "website + system". The page's own
- * industry — a med spa, a plumber, an agent — on the desktop and the phone,
- * a different website from the one its Suite intro plays on (SHOWCASE), with
+ * industry — a med spa, a plumber, an agent — on the desktop and the phone, with
  * numbered pins on the three things that feed the Suite: the form, the call
  * button, the chat.
  */
@@ -35,7 +34,7 @@ export function Site({ data, story = "medspa" }: { data: HomeContent["site"]; st
     [PHONE_AT.x + SCREEN.x + chat[0], PHONE_AT.y + SCREEN.y + chat[1]],
   ];
   return (
-    <section id="site" className="relative overflow-hidden py-14 md:py-24 lg:py-28">
+    <section id="site" className="relative overflow-hidden border-y border-sky-100 bg-gradient-to-b from-sky-50/75 to-white py-14 md:py-24 lg:py-28">
       <Container>
         <Reveal className="flex flex-col items-center text-center" stagger={0.1}>
           <SuiteLockup id="site-lockup" product="site" size={36} />

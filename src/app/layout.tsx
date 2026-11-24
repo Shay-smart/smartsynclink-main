@@ -9,6 +9,7 @@ import { Loader } from "@/components/loader";
 import { PointerFill } from "@/components/pointer-fill";
 import { StageScale } from "@/components/stage-scale";
 import { getHomeContent } from "@/lib/content";
+import { SITE_URL } from "@/lib/site-url";
 
 // Inter variable: opsz 14→32, wght 100→900 (verified from the fvar table).
 // opsz 32 IS the Display cut. globals.css pins the axis there for every
@@ -22,6 +23,7 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "SmartSyncLink — Never Lose Another Lead Again",
   description:
     "AI answers calls, replies to messages, books appointments, and follows up automatically so your business closes more customers without hiring more staff.",

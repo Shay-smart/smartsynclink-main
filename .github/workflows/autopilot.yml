@@ -19,11 +19,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Poke the autopilot endpoint
+        env:
+          SITE_URL: ${{ secrets.SITE_URL || 'https://www.smartsynclink.com' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Set the repository CRON_SECRET to the deployed site's cron secret."
+            exit 1
+          fi
           code=$(curl -sS --max-time 300 \
             -o response.json -w '%{http_code}' \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            "${{ secrets.SITE_URL }}/api/cron/autopilot")
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${SITE_URL%/}/api/cron/autopilot")
           echo "HTTP $code"
           cat response.json
           echo

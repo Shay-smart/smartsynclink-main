@@ -3,6 +3,7 @@ import type { BlogContent } from "@/content/blog";
 import type { GlobalContent } from "@/content/global";
 import type { HomeContent, Media } from "@/content/home";
 import type { IndustryContent } from "@/content/industry";
+import type { IndustrySolutionsContent } from "@/content/industry-solutions";
 import type { LegalDoc } from "@/content/legal";
 import type { PricingTableContent, UsagePricingContent } from "@/content/pricing-pages";
 import type { SolutionsContent } from "@/content/solutions";
@@ -37,6 +38,7 @@ import {
   Testimonials,
 } from "../sections";
 import { BlogIndex } from "../sections/blog-index";
+import { IndustrySolutions } from "../sections/industry-solutions";
 import { PostArticle } from "../sections/post-article";
 import { PricingPackages } from "../sections/pricing-packages";
 import { UsagePricing } from "../sections/usage-pricing";
@@ -91,6 +93,7 @@ const RENDER: Record<string, Render> = {
   pricing: (d: HomeContent["pricing"]) => <Pricing data={d} />,
   finalCta: (d: HomeContent["finalCta"]) => <FinalCta data={d} />,
 
+  industrySolutions: (d: IndustrySolutionsContent) => <IndustrySolutions data={d} />,
   industryProblem: (d: IndustryContent["problem"]) => <IndustryProblem data={d} />,
   industryJourney: (d: IndustryContent["journey"]) => <IndustryJourney data={d} />,
   industryReels: (d: IndustryContent["reels"]) => <IndustryReels data={d} />,

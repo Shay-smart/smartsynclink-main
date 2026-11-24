@@ -10,11 +10,10 @@ import { Eyebrow, Hl, SolutionFaq, SolutionSection } from "@/components/solution
 import { Button, Container, Media } from "@/components/ui";
 import { getGlobalContent } from "@/lib/content";
 import { getService, listServices, type Service } from "@/lib/services";
+import { SITE_URL } from "@/lib/site-url";
 import { frontMatter, pageSections, plain, splitFaq } from "@/lib/solution-page";
 
 export const revalidate = 60;
-
-const SITE = "https://smartsynclink.com";
 
 /** Every solution page ends on these two: a demo call (opens the calendar) and the plans. */
 const DEMO = { label: "Book a Live Demo", href: "#call" };
@@ -34,7 +33,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const service = await getService(slug);
-  if (!service) return {};
+  if (!service?.published) return {};
   const { seo } = frontMatter(service.body);
   return {
     title: seo.title || `${service.title} — SmartSyncLink`,
@@ -80,9 +79,9 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         name: service.title,
         serviceType: service.title,
         description: seo.description || service.excerpt,
-        url: `${SITE}/solutions/${service.slug}`,
+        url: `${SITE_URL}/solutions/${service.slug}`,
         areaServed: { "@type": "Country", name: "United States" },
-        provider: { "@type": "Organization", name: "SmartSyncLink", url: SITE },
+        provider: { "@type": "Organization", name: "SmartSyncLink", url: SITE_URL },
       },
       ...(faq.items.length
         ? [

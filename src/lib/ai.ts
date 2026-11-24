@@ -2,6 +2,14 @@ import { z } from "zod";
 import type { Autopilot } from "./autopilot";
 import { ICON_NAMES } from "@/components/solution/icons";
 import { completeStructured, type AiImage } from "./ai-provider";
+import {
+  BLOG_CATEGORIES,
+  blogCategoriesForPost,
+  blogTagsForCategory,
+  blogTopicCategory,
+  pickBlogTopic,
+  type BlogCategory,
+} from "./blog-categories";
 import { conform, conformCustom, mediaOf, type Catalogue } from "./builder/conform";
 import { COLUMN_WIDTHS, CUSTOM_PRESETS, SECTION_FIELDS, WIDGETS, type Field } from "./builder/widgets";
 
@@ -56,27 +64,47 @@ export type Draft = z.infer<typeof DraftSchema>;
 
 export async function generatePost(
   cfg: Pick<Autopilot, "tone" | "audience" | "words" | "topics">,
-  opts: { topic?: string; avoidTitles?: string[] } = {},
+  opts: { topic?: string; avoidTitles?: string[]; category?: BlogCategory } = {},
 ): Promise<Draft> {
+  const category = opts.category ?? blogTopicCategory(opts.topic ?? "");
+  const brief = category ? { tone: cfg.tone, audience: category.audience } : cfg;
   const topic =
     opts.topic?.trim() ||
-    cfg.topics[Math.floor(Math.random() * cfg.topics.length)] ||
+    pickBlogTopic(cfg.topics, category) ||
     "How automation helps small service businesses win more customers";
 
   const avoid = opts.avoidTitles?.length
-    ? `\n\nAlready published — pick a genuinely different angle:\n${opts.avoidTitles.map((t) => `- ${t}`).join("\n")}`
+    ? `\n\nExisting articles to avoid repeating:\n${opts.avoidTitles.map((t) => `- ${t}`).join("\n")}`
     : "";
 
-  return call(
-    cfg,
+  const draft = await call(
+    brief,
     DraftSchema,
     `Write a blog post about: ${topic}${avoid}`,
     [
       `Around ${cfg.words} words.`,
       "Markdown body. Start at '## ', never repeat the title as a heading.",
       "Mention the product only where it genuinely answers the problem.",
-    ].join("\n"),
+      category
+        ? `Write exclusively for the ${category.name} category. Ground the headline, examples and recommendations in ${category.audience}. Adapt the topic to this industry whenever needed. Return three to five short, reusable topic tags relevant to this audience.`
+        : "",
+    ].filter(Boolean).join("\n"),
   );
+  if (category) {
+    const named = blogCategoriesForPost({ tags: [], title: draft.title, excerpt: draft.excerpt });
+    const namedParagraphs = !named.length
+      ? draft.body_markdown.split(/\n\s*\n/)
+          .map((paragraph) => blogCategoriesForPost({ tags: [], title: "", excerpt: paragraph }))
+          .filter((categories) => categories.length)
+      : [];
+    const supported = namedParagraphs.length >= 2 ? namedParagraphs.flat() : named;
+    if (supported.length && !supported.includes(category)) {
+      const industries = [...new Set(supported.map((other) => other.name))].join(", ");
+      throw new Error(`The AI draft targets ${industries}. This run needs a post for ${category.name}.`);
+    }
+  }
+  const assigned = category ?? blogTopicCategory(`${draft.title} ${draft.excerpt}`);
+  return assigned ? { ...draft, tags: blogTagsForCategory(draft.tags, assigned) } : draft;
 }
 
 /* --------------------------------------------------------- post helpers -- */
@@ -117,7 +145,7 @@ export async function suggestTags(
   const { tags } = await call(
     cfg,
     z.object({ tags: z.array(z.string()) }),
-    `Give 3-5 lowercase tags for this post. Short, reusable across the blog — no one-off phrases.\n\nTitle: ${input.title}\n\n${input.body.slice(0, 6000)}`,
+    `Give 3-5 short, reusable tags. If the post is written for a particular industry, include its category as the first tag: ${BLOG_CATEGORIES.map((category) => category.name).join(", ")}.\n\nTitle: ${input.title}\n\n${input.body.slice(0, 6000)}`,
   );
   return tags;
 }
@@ -150,6 +178,8 @@ export async function suggestTopics(
     z.object({ topics: z.array(z.string()) }),
     [
       `Give ${input.count} blog topics this business could own.`,
+      `Distribute them evenly across ${BLOG_CATEGORIES.map((category) => category.name).join(", ")}, including each category.`,
+      'Start each suggestion with its category, for example "Contractors: Following up on estimates".',
       "Each one a specific question or problem the audience actually has —",
       "not a category. Something you could write 900 useful words about.",
       input.existing.length

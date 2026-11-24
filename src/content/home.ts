@@ -5,7 +5,6 @@
 
 export type Cta = { label: string; href: string };
 export type Bullet = { title: string; body?: string };
-/** An empty src renders the placeholder instead — see <Media>. */
 export type Media = { src: string; alt: string };
 
 export const defaultHomeContent = {
@@ -13,26 +12,19 @@ export const defaultHomeContent = {
     heading: "Never Lose Another Lead Again.",
     subheading:
       "AI answers calls, replies to messages, books appointments, follows up automatically and helps your business close more customers without hiring more staff.",
-    // Clips crossfade one after another; each advances when it ends, so
-    // there is no timer to keep in sync with the footage.
     videos: [{ src: "/video/video.mp4", alt: "Product walkthrough" }] as Media[],
     primary: { label: "Book Your Free Strategy Call", href: "#call" } as Cta,
     secondary: { label: "Book A 15-Min Demo Call", href: "#call" } as Cta,
     stats: [
-      // what it does, not numbers we can't stand behind
       "AI Answers Calls 24/7",
       "Missed Calls Texted Back",
       "Booked Into Your Calendar",
       "Every Channel In One Inbox",
       "Set Up For You",
     ],
-    // The "Did You Know?" band under the hero, about Sofia — the booking
-    // band's shape with her orb in it. #demo opens her (DemoModal). An empty
-    // heading hides the band.
     assistant: {
       eyebrow: "Did You Know?",
       heading: "Sofia, our AI assistant, answers every call and message 24/7 and books the appointment while the lead is still interested.",
-      /** Painted in the accent colour wherever it appears in the heading. */
       highlight: "24/7",
       cta: { label: "Have A Chat With Sofia", href: "#demo" } as Cta,
     },
@@ -59,14 +51,8 @@ export const defaultHomeContent = {
     heading: "One click after every appointment. A year of follow-up.",
     subheading:
       "Your front desk adds the client's first name and mobile number. The review requests, rebooking offers and referral asks then run on their own for the next 12 months.",
-    /**
-     * Upload the walkthrough here. The builder's picker offers a clip rather
-     * than a photo because the field is called "video" — see content-editor.
-     */
     video: { src: "", alt: "One-click campaigns, start to finish" } as Media,
-    /** Or paste a link instead: YouTube, Vimeo, or a direct .mp4. */
     videoUrl: "",
-    /** Shown until a video is added, and used as the video's poster frame. */
     image: { src: "/images/campaigns.webp", alt: "Front desk checking a client in" } as Media,
     points: [
       {
@@ -86,7 +72,6 @@ export const defaultHomeContent = {
         body: "Each text invites them to refer a friend for the same reward, like a free facial. If they reply, you're notified right away.",
       },
     ] as Bullet[],
-    /** The line under the steps. */
     footnote: "Your offer, your review link and your spa's name on every message.",
     cta: { label: "Book A Demo", href: "#call" } as Cta,
   },
@@ -113,30 +98,24 @@ export const defaultHomeContent = {
   },
 
   bento: {
-    // full width band across the top of the section
     booking: {
       eyebrow: "Did You Know?",
       heading: "The business that replies first usually wins the booking. Here's how SmartSyncLink makes sure that's you.",
-      /** Painted in the accent colour wherever it appears in the heading. */
       highlight: "replies first",
       body: "Twenty minutes, no slide deck. We look at where calls and messages are going today, then show you exactly what the AI would have caught.",
-      // One action, because there was only ever one: the two buttons here used
-      // to be "Book An Appointment" and "Book A 15-Min Demo Call", which is the
-      // same thing asked twice. #call is the Smart SyncLink Demo Calendar.
       cta: { label: "Book A Demo", href: "#call" } as Cta,
     },
 
     intro: {
       eyebrow: "The Complete Solution",
       heading: "Simple systems that actually work",
-      body: "Smart Sync Link automates every stage of your customer journey, from the first phone call to the final follow-up, so your team can focus on growing the business instead of managing repetitive tasks.",
+      body: "Answer calls, manage conversations and follow up with customers from one connected system.",
       image: { src: "", alt: "AI assistant illustration" } as Media,
     },
-    // Copy on these three is deliberately short: the animations beside them
-    // are doing the explaining, and the long version buried them.
     voice: {
       heading: "Smart Voice AI",
       body: "An AI receptionist that answers, routes, and books straight into your calendar.",
+      image: { src: "/images/solutions-voice-ai.webp", alt: "An incoming call on a phone beside a front-desk appointment planner" } as Media,
       bullets: [
         {
           title: "Never Miss A Call",
@@ -171,7 +150,7 @@ export const defaultHomeContent = {
         },
       ] as Bullet[],
       cta: { label: "Book A Demo", href: "#call" } as Cta,
-      image: { src: "", alt: "Smart inbox interface" } as Media,
+      image: { src: "/images/solutions-booking-desk.webp", alt: "A business owner checking client bookings on a laptop" } as Media,
     },
     campaigns: {
       heading: "One-Click Marketing Campaigns",
@@ -181,8 +160,7 @@ export const defaultHomeContent = {
         { title: "A return-visit offer every 2–3 months" },
         { title: "A refer-a-friend reward in every text" },
       ] as Bullet[],
-      // the tile says what it is; the section right below it explains it
-      cta: { label: "Learn More", href: "#one-click" } as Cta,
+      cta: { label: "Learn More", href: "/industries/aesthetics/#one-click" } as Cta,
       image: { src: "/images/campaigns.webp", alt: "Team reviewing a campaign" } as Media,
     },
   },
@@ -196,9 +174,6 @@ export const defaultHomeContent = {
         title: "Real Estate",
         body: "Automate lead follow-ups, schedule showings, and keep your pipeline full without lifting a finger.",
         image: { src: "/images/real-estate.png", alt: "Modern multi-storey home" } as Media,
-        // Hover sequence, uploaded from the dashboard. The single blank is
-        // the template the editor copies when you press Add — an empty array
-        // would leave it with nothing to clone.
         frames: [{ src: "", alt: "" }] as Media[],
         cta: { label: "Get More Booking", href: "#contact" } as Cta,
       },
@@ -410,7 +385,6 @@ export const defaultHomeContent = {
     heading: "A Website That Brings In Leads, Wired Straight Into Your Suite.",
     body: "We design, build and host a fast, mobile-first website for your business, with quote forms, click-to-call and live chat on every page. Every one of them is connected to your SmartSync Suite, so a visitor becomes a lead the moment they reach out.",
     cta: { label: "Book A Website Call", href: "#call" } as Cta,
-    /** Numbered on the drawing in this order: the form, the call button, the chat. */
     features: [
       {
         title: "Lead Form → Suite Inbox",
@@ -429,6 +403,7 @@ export const defaultHomeContent = {
 
   suite: {
     heading: "One Inbox For Every Conversation, On Desktop And Mobile.",
+    definition: "Your team’s CRM for leads, conversations, bookings and follow-up.",
     body: "Calls, texts, Facebook, Instagram, Google and website chat land in one team inbox. Answer from the dashboard at your desk, or pick up the very same thread in the SmartSync mobile app. Nothing to sync, nothing missed.",
     cta: { label: "Book A Call Now", href: "#call" } as Cta,
     points: [
@@ -448,6 +423,11 @@ export const defaultHomeContent = {
   },
   funnel: {
     heading: "Funnels That Turn Clicks Into Booked Appointments.",
+    example: {
+      heading: "McNeel Plumbing’s quote-request page",
+      body: "Homeowners can choose a service and share what they need in one short form. See how the live page guides a visitor from interest to a quote request.",
+      cta: { label: "Open the live landing page", href: "https://mcneelplumbing.net/contact-us#contact-form" } as Cta,
+    },
     body: "Build a guided, quiz-style funnel in minutes, publish it to your ads and socials, and watch every step convert in real time. Visits, drop-off and bookings, all on one screen.",
     cta: { label: "Book A Call Now", href: "#call" } as Cta,
     /** One per screen, in the order the showcase cycles through them. */
@@ -472,8 +452,6 @@ export const defaultHomeContent = {
     body: "Stop relying on manual processes. Let Smart Sync Link automate your customer journey, capture every opportunity, and help your business grow with confidence.",
     cta: { label: "Book A Call Now", href: "#call" } as Cta,
     orbLabel: "Smart AI Assistant",
-    // #demo opens the voice agent — the orb IS the assistant, so it should hand
-    // you to it rather than to a calendar. See DemoModal, which listens for it.
     pill: { label: "Talk To Smart AI", href: "#demo" } as Cta,
     chips: [
       "AI answers calls",
@@ -491,9 +469,7 @@ export const defaultHomeContent = {
     agentBadge: "AI",
     role: "Support Agent",
     avatar: { src: "", alt: "Sofia, AI support agent" } as Media,
-    /** What Sofia types when the phone opens, pointing at the call button under it. */
     callHint: "Please press the phone button to test our voice AI. It's totally free.",
-    /** The LeadConnector voice widget. Empty hides the embed. */
     widgetId: "69e0ba00663add6222d0a27d",
   },
 
@@ -502,9 +478,7 @@ export const defaultHomeContent = {
     heading: "Pick a slot that suits you",
     subheading:
       "Twenty minutes, no slide deck. We look at where your calls and messages go today, then show you what the AI would have caught.",
-    /** Paste the booking widget URL here. Empty hides the section. */
     embedUrl: "https://link.smartsynclink.com/widget/booking/CiZVGpWY8IwKehDSPPHZ",
-    /** The "Book a call" buttons open this one instead. Empty falls back above. */
     callEmbedUrl: "https://link.smartsynclink.com/widget/booking/MVbnzZUSVYjA4pVXK9b2",
   },
 };

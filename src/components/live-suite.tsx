@@ -70,13 +70,8 @@ const PER_CHARACTER = 34;
 const BEFORE_SEND = 400;
 const HOLD_SENT = 2800;
 
-/**
- * @param startDelay wait this long after the stage comes into view before the
- * first message. The Suite stage opens on a website whose form is still being
- * filled in; the inbox answering that message before it is sent would give the
- * story away.
- */
-export function useChatCycle(ref: RefObject<HTMLElement | null>, startDelay = 0, story: Story = "medspa") {
+/** The Suite intro enables the cycle when the incoming lead reaches the inbox. */
+export function useChatCycle(ref: RefObject<HTMLElement | null>, story: Story = "medspa", enabled = true) {
   const [chat, setChat] = useState<ChatState>(STATIC_CHAT);
   const [typed] = useState(createTypedStore);
   const [inView, setInView] = useState(false);
@@ -92,6 +87,10 @@ export function useChatCycle(ref: RefObject<HTMLElement | null>, startDelay = 0,
   }, [ref]);
 
   useEffect(() => {
+    if (!enabled) {
+      index.current = 0;
+      return;
+    }
     if (!inView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let cancelled = false;
@@ -106,10 +105,6 @@ export function useChatCycle(ref: RefObject<HTMLElement | null>, startDelay = 0,
       });
 
     (async () => {
-      if (startDelay) {
-        await wait(startDelay);
-        if (cancelled) return;
-      }
       while (!cancelled) {
         const i = index.current;
         const reply = repliesFor(story)[i];
@@ -147,7 +142,7 @@ export function useChatCycle(ref: RefObject<HTMLElement | null>, startDelay = 0,
       cancelled = true;
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [inView, typed, startDelay, story]);
+  }, [enabled, inView, typed, story]);
 
   return { chat, typed };
 }

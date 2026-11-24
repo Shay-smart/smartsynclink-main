@@ -24,7 +24,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const post = await getPost((await params).slug);
   if (!post) return {};
-  return { title: `${post.title} — SmartSyncLink`, description: post.excerpt };
+  return {
+    title: `${post.title} — SmartSyncLink`,
+    description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
+  };
 }
 
 /**

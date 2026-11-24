@@ -1,4 +1,5 @@
 import type { HomeContent } from "@/content/home";
+import { FunnelCaseMedia } from "../funnel/case-media";
 import { FunnelEditorScreen } from "../funnel/editor-screen";
 import { FUNNEL_BOARD, FunnelListScreen } from "../funnel/list-screen";
 import { FunnelMetricsScreen } from "../funnel/metrics-screen";
@@ -8,12 +9,71 @@ import { Reveal } from "../reveal";
 import { SuiteLockup } from "../suite-logo";
 import { Button, Container } from "../ui";
 
+type FunnelExample = HomeContent["funnel"]["example"];
+
+function webPreviewUrl(href: string) {
+  try {
+    const url = new URL(href);
+    if (url.protocol === "https:" || url.protocol === "http:") return url;
+  } catch {
+    // Relative builder links can still render a CTA.
+  }
+}
+
+function LiveFunnelPreview({ example, href }: { example: FunnelExample; href: string }) {
+  const url = webPreviewUrl(href);
+  const isMcNeel =
+    url?.hostname.replace(/^www\./, "") === "mcneelplumbing.net" &&
+    url.pathname.replace(/\/$/, "") === "/contact-us";
+
+  return (
+    <Reveal
+      className={`mt-9 grid overflow-hidden rounded-[24px] border border-brand/12 bg-white shadow-card md:mt-12 ${url ? "lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]" : ""}`}
+    >
+      <div className="flex min-w-0 flex-col justify-center bg-gradient-to-b from-white to-brand-soft/60 p-6 sm:p-8 xl:p-11">
+        <p className="flex items-center gap-2 text-sm font-medium text-brand">
+          <span aria-hidden="true" className="h-px w-5 bg-current" />
+          Live funnel example
+        </p>
+        <h3 className="mt-4 max-w-[22ch] text-pretty text-[32px] font-medium leading-[1.09] tracking-[-0.04em] text-ink sm:text-[42px]">
+          {example.heading}
+        </h3>
+        <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-ink-2">{example.body}</p>
+        {url ? <p className="mt-5 break-all text-sm text-muted">{url.hostname}</p> : null}
+        <a
+          href={href}
+          className="mt-4 inline-flex min-h-11 w-fit max-w-full items-center gap-2 rounded-full bg-gradient-to-r from-brand-blue to-brand px-5 py-3 text-sm font-medium text-white outline-offset-4 focus-visible:outline-2 focus-visible:outline-brand"
+        >
+          {example.cta.label || "Open the live landing page"}
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      {isMcNeel ? (
+        <FunnelCaseMedia />
+      ) : url ? (
+        <iframe
+          src={url.href}
+          title={example.heading}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          sandbox=""
+          tabIndex={-1}
+          className="pointer-events-none block h-96 w-full border-t border-brand/10 bg-white sm:h-[32rem] lg:border-t-0 lg:border-l"
+        />
+      ) : null}
+    </Reveal>
+  );
+}
+
 /**
  * SmartSync funnel: the workspace, the editor and the metrics, taking turns on
  * one stage. The screens render here on the server; the showcase only decides
  * which one is showing and animates the change.
  */
 export function Funnel({ data }: { data: HomeContent["funnel"] }) {
+  const exampleHref = data.example?.cta?.href?.trim();
+
   return (
     <section id="funnel" className="relative overflow-hidden py-14 md:py-24 lg:py-28">
       <Container>
@@ -27,6 +87,8 @@ export function Funnel({ data }: { data: HomeContent["funnel"] }) {
           </p>
           <Button cta={data.cta} className="mt-9" />
         </Reveal>
+
+        {exampleHref && <LiveFunnelPreview example={data.example} href={exampleHref} />}
 
         <Reveal as="ul" className="mt-10 grid gap-4 md:mt-14 md:grid-cols-3" stagger={0.08} delay={0.1}>
           {data.points.map((point) => (

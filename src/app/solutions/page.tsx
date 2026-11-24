@@ -5,6 +5,7 @@ import { getBlocks, getGlobal, getLayout } from "@/lib/builder/store";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/solutions" },
   title: "Solutions — SmartSyncLink",
   description:
     "AI, communication, websites, automation, and sales management in one connected system.",

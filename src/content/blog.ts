@@ -8,9 +8,6 @@ export const defaultBlog = {
   heading: "Ideas, Strategies & Insights To Help You Capture More Leads.",
   subheading:
     "Practical insights on AI, automation, lead generation, conversion funnels, websites, and follow-up strategies designed to help businesses turn more opportunities into customers.",
-
-  /** Sits above the "All" pill; the rest of the row comes from post tags. */
-  allLabel: "All",
   relatedLabel: "Related blog post",
   tocLabel: "Table of Contents",
   updatedLabel: "Updated:",

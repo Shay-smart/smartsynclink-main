@@ -1,12 +1,11 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 
 /**
  * The newsletter sign-up, wherever it sits: a name, an email and the button,
- * posted to /api/newsletter, which puts the person into GHL as a tagged
- * contact. `where` becomes their tag, so the team can see which form they
- * used.
+ * posted to /api/newsletter. The footer adds a tagged GHL contact. The blog
+ * also creates a pipeline opportunity and emails the inquiry to the team.
  *
  * With `details` (the footer) it also asks for a phone, a business name and
  * an industry — name, email and industry required, the rest optional — and
@@ -53,6 +52,7 @@ export function NewsletterForm({
   className?: string;
 }) {
   const id = useId();
+  const inquiryRequest = useRef<{ body: string; id?: string }>(undefined);
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -62,20 +62,26 @@ export function NewsletterForm({
     setState("sending");
     setError("");
     try {
+      const payload = {
+        name: form.get("name"),
+        email: form.get("email"),
+        website: form.get("website"),
+        ...(details
+          ? { phone: form.get("phone") || undefined, business: form.get("business") || undefined, industry: form.get("industry") }
+          : {}),
+        ...(message ? { message: form.get("message") } : {}),
+        where,
+        page: window.location.pathname,
+      };
+      const body = JSON.stringify(payload);
+      if (where === "blog" && inquiryRequest.current?.body !== body) {
+        inquiryRequest.current = { body, id: globalThis.crypto?.randomUUID?.() };
+      }
+
       const response = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.get("name"),
-          email: form.get("email"),
-          company: form.get("company"),
-          ...(details
-            ? { phone: form.get("phone") || undefined, business: form.get("business") || undefined, industry: form.get("industry") }
-            : {}),
-          ...(message ? { message: form.get("message") } : {}),
-          where,
-          page: window.location.pathname,
-        }),
+        body: inquiryRequest.current?.id ? JSON.stringify({ ...payload, requestId: inquiryRequest.current.id }) : body,
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "That didn't go through. Please try again.");
@@ -104,7 +110,7 @@ export function NewsletterForm({
   return (
     <form onSubmit={submit} className={`flex flex-col gap-2.5 ${className}`}>
       {/* the honeypot: out of sight and out of the tab order for people */}
-      <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
       <label className="sr-only" htmlFor={`${id}-name`}>
         {namePlaceholder}

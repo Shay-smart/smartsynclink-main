@@ -5,6 +5,7 @@ import { getBlocks, getGlobal, getLayout } from "@/lib/builder/store";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/transparent-pricing" },
   title: "Usage Pricing Guide — SmartSyncLink",
   description:
     "Transparent, pay-as-you-go rates for phone numbers, SMS & MMS, voice calls, AI features, A2P registration and add-ons.",

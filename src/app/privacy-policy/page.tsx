@@ -5,6 +5,7 @@ import { getBlocks, getGlobal, getLayout } from "@/lib/builder/store";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy-policy" },
   title: "Privacy Policy — SmartSyncLink",
   description:
     "How Smart SyncLink collects, uses, stores and protects your information, including SMS and email consent.",

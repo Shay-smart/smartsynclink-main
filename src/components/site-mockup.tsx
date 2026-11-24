@@ -447,7 +447,7 @@ export function VisitorSiteMobile({ mode = "stage" }: { mode?: SiteMode }) {
   );
 }
 
-/** The ping on the phone the moment the form is sent. */
+/** The notification that appears when the Suite receives an inquiry. */
 export function LeadAlert({ visitor = VISITOR }: { visitor?: Visitor }) {
   return (
     <Box
@@ -455,29 +455,29 @@ export function LeadAlert({ visitor = VISITOR }: { visitor?: Visitor }) {
       x={10}
       y={52}
       w={288}
-      h={70}
+      h={104}
       style={{
         background: "rgba(255,255,255,.96)",
         borderRadius: 18,
         border: `1px solid ${LINE}`,
-        boxShadow: "0 18px 34px -16px rgba(14,14,20,.45)",
+        boxShadow: "0 18px 34px -12px rgba(15,38,116,.32)",
         backdropFilter: "blur(6px)",
         visibility: "hidden",
         opacity: 0,
       }}
     >
-      <Box x={14} y={14} w={26} h={26} style={{ background: "#052EFF", borderRadius: 8 }}>
-        <Ico n="bubble" x={13} y={13} s={14} c="#fff" sw={2} />
+      <Box x={14} y={14} w={31} h={31} style={{ background: "#052EFF", borderRadius: 9 }}>
+        <Ico n="bubble" x={15.5} y={15.5} s={17} c="#fff" sw={2} />
       </Box>
-      <T x={50} y={22} s={12} w={700} c={MUTED} style={{ letterSpacing: 0.4 }}>
-        SMARTSYNC · NOW
+      <T x={54} y={21} s={12} w={600} c={MUTED}>
+        New website inquiry
       </T>
-      <T x={50} y={42} s={13.5} w={600}>
-        New lead · {visitor.name}
+      <T x={54} y={40} s={17} w={650}>
+        {visitor.name}
       </T>
-      <T x={50} y={58} s={12} c={MUTED} style={{ maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis" }}>
+      <p style={{ position: "absolute", left: 14, right: 14, top: 58, fontSize: 15.5, lineHeight: 1.24, color: INK }}>
         {visitor.message}
-      </T>
+      </p>
     </Box>
   );
 }

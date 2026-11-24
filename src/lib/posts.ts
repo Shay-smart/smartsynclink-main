@@ -19,7 +19,7 @@ export type Post = {
 // Same bargain content.ts makes: an unreachable database means an empty list,
 // not a dead page. /blog is prerendered, so an uncaught throw here fails the
 // whole production build rather than just one request.
-export async function listPosts(includeDrafts = false) {
+export async function listPosts(includeDrafts = false, { strict = false } = {}) {
   try {
     const rows = includeDrafts
       ? await sql`select * from posts order by coalesce(published_at, created_at) desc`
@@ -29,6 +29,7 @@ export async function listPosts(includeDrafts = false) {
           order by published_at desc`;
     return rows as Post[];
   } catch (error) {
+    if (strict) throw error;
     console.error("listPosts failed, serving an empty list:", error);
     return [] as Post[];
   }

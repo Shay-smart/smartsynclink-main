@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import { PageShell } from "@/components/builder/render";
 import { getBlocks, getGlobal, getLayout } from "@/lib/builder/store";
 
 // Admin panel can call revalidatePath("/") for instant updates.
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 /** Sections, their order and their content come from the page builder. */
 export default async function Home() {

@@ -15,7 +15,7 @@ export function TopicsField({ initial }: { initial: string[] }) {
 
   return (
     <div className="space-y-3">
-      <Field label="Topics" hint="One per line. A random one is used each run.">
+      <Field label="Topics" hint="One per line. Start with its category, e.g. Contractors: Following up on estimates. The writer uses its own topics for categories without a match.">
         <textarea
           name="topics"
           rows={8}
