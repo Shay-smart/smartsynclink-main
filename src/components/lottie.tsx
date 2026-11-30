@@ -14,11 +14,14 @@ export function Lottie({
   className = "",
   /** Frame shown when motion is reduced. Defaults to the middle of the clip. */
   stillFrame,
+  speed = 1,
 }: {
   src: string;
   label: string;
   className?: string;
   stillFrame?: number;
+  /** Playback rate: 1 is the file's own speed, below 1 is slower. */
+  speed?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -45,6 +48,7 @@ export function Lottie({
         animationData: data,
         rendererSettings: { preserveAspectRatio: "xMidYMid meet", progressiveLoad: true },
       });
+      anim.setSpeed(speed);
       // With inline animationData, DOMLoaded can fire inside loadAnimation,
       // before a listener could be attached, so check isLoaded as well.
       const ready = () => {
@@ -73,7 +77,7 @@ export function Lottie({
       observer.disconnect();
       anim?.destroy();
     };
-  }, [src, stillFrame]);
+  }, [src, stillFrame, speed]);
 
   return <div ref={ref} role="img" aria-label={label} className={`[&_svg]:block ${className}`} />;
 }

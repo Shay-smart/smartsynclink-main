@@ -53,6 +53,7 @@ export function Bento({ data }: { data: HomeContent["bento"] }) {
             <div className="mx-4 mt-4 grid place-items-center rounded-[16px] bg-white/70 sm:mx-6 sm:mt-6">
               <Lottie
                 src="/lottie/voice-ai.json"
+                speed={0.7}
                 label="An AI receptionist with a headset answering calls and messages around the clock"
                 className="aspect-square w-full max-w-[300px] sm:max-w-[330px]"
               />
