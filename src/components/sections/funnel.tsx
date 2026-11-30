@@ -1,3 +1,4 @@
+import { industryFunnels, MCNEEL_VIEWS, type FunnelView } from "@/content/funnel-examples";
 import type { HomeContent } from "@/content/home";
 import { FunnelCaseMedia } from "../funnel/case-media";
 import { FunnelEditorScreen } from "../funnel/editor-screen";
@@ -20,15 +21,16 @@ function webPreviewUrl(href: string) {
   }
 }
 
-function LiveFunnelPreview({ example, href }: { example: FunnelExample; href: string }) {
+function LiveFunnelPreview({ example, href, views }: { example: FunnelExample; href: string; views?: FunnelView[] }) {
   const url = webPreviewUrl(href);
   const isMcNeel =
     url?.hostname.replace(/^www\./, "") === "mcneelplumbing.net" &&
     url.pathname.replace(/\/$/, "") === "/contact-us";
+  const shots = views?.length ? views : isMcNeel ? MCNEEL_VIEWS : undefined;
 
   return (
     <Reveal
-      className={`mt-9 grid overflow-hidden rounded-[24px] border border-brand/12 bg-white shadow-card md:mt-12 ${url ? "lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]" : ""}`}
+      className={`mt-9 grid overflow-hidden rounded-[24px] border border-brand/12 bg-white shadow-card md:mt-12 ${url || shots ? "lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]" : ""}`}
     >
       <div className="flex min-w-0 flex-col justify-center bg-gradient-to-b from-white to-brand-soft/60 p-6 sm:p-8 xl:p-11">
         <p className="flex items-center gap-2 text-sm font-medium text-brand">
@@ -49,8 +51,8 @@ function LiveFunnelPreview({ example, href }: { example: FunnelExample; href: st
         </a>
       </div>
 
-      {isMcNeel ? (
-        <FunnelCaseMedia />
+      {shots ? (
+        <FunnelCaseMedia views={shots} />
       ) : url ? (
         <iframe
           src={url.href}
@@ -71,8 +73,11 @@ function LiveFunnelPreview({ example, href }: { example: FunnelExample; href: st
  * one stage. The screens render here on the server; the showcase only decides
  * which one is showing and animates the change.
  */
-export function Funnel({ data }: { data: HomeContent["funnel"] }) {
-  const exampleHref = data.example?.cta?.href?.trim();
+export function Funnel({ data, pageKey }: { data: HomeContent["funnel"]; pageKey?: string }) {
+  // Industry pages show their own industry's funnel (or none yet); the rest use the section content.
+  const industryCase = pageKey && pageKey in industryFunnels ? industryFunnels[pageKey] : undefined;
+  const example = industryCase === undefined ? data.example : industryCase;
+  const exampleHref = example?.cta?.href?.trim();
 
   return (
     <section id="funnel" className="relative overflow-hidden py-14 md:py-24 lg:py-28">
@@ -88,7 +93,9 @@ export function Funnel({ data }: { data: HomeContent["funnel"] }) {
           <Button cta={data.cta} className="mt-9" />
         </Reveal>
 
-        {exampleHref && <LiveFunnelPreview example={data.example} href={exampleHref} />}
+        {example && exampleHref ? (
+          <LiveFunnelPreview example={example} href={exampleHref} views={industryCase?.views} />
+        ) : null}
 
         <Reveal as="ul" className="mt-10 grid gap-4 md:mt-14 md:grid-cols-3" stagger={0.08} delay={0.1}>
           {data.points.map((point) => (

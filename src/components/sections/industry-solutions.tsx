@@ -1,8 +1,11 @@
-import type { IndustrySolutionsContent } from "@/content/industry-solutions";
+import { industryAnimation, type IndustrySolutionsContent } from "@/content/industry-solutions";
+import type { Story } from "@/lib/stage-intro";
+import { Lottie } from "../lottie";
 import { Reveal } from "../reveal";
-import { Button, CheckSolid, Container, Media } from "../ui";
+import { Button, CheckSolid, Container } from "../ui";
 
-export function IndustrySolutions({ data }: { data: IndustrySolutionsContent }) {
+export function IndustrySolutions({ data, story }: { data: IndustrySolutionsContent; story: Story }) {
+  const animation = industryAnimation[story];
   return (
     <section id="solutions" className="border-y border-brand/10 bg-gradient-to-b from-brand-soft/60 to-page py-10 md:py-16 lg:py-20">
       <Container>
@@ -21,12 +24,9 @@ export function IndustrySolutions({ data }: { data: IndustrySolutionsContent }) 
             </div>
             <div className="relative isolate flex items-center justify-center bg-gradient-to-br from-brand-blue via-brand to-brand-deep p-4 sm:p-7 lg:p-8">
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,white_0.8px,transparent_0.94px)] bg-[size:22px_22px] opacity-[0.13]" />
-              <Media
-                image={data.image}
-                variant="plain"
-                sizes="(max-width: 1023px) 100vw, (max-width: 1280px) 50vw, 660px"
-                className="aspect-[3/2] w-full rounded-[16px] bg-brand-deep shadow-[0_22px_45px_-28px_rgba(14,14,20,.72)] ring-1 ring-white/25"
-              />
+              <div className="grid aspect-[3/2] w-full place-items-center rounded-[16px] bg-white shadow-[0_22px_45px_-28px_rgba(14,14,20,.72)] ring-1 ring-white/25">
+                <Lottie src={animation.src} label={animation.label} className="h-[88%] w-[88%]" />
+              </div>
             </div>
           </div>
 

@@ -1,7 +1,8 @@
-import { defaultHomeContent, type Bullet, type HomeContent } from "@/content/home";
+import type { Bullet, HomeContent } from "@/content/home";
 import { AssistantOrb } from "../assistant-orb";
 import { BookingBand } from "../booking-band";
 import { CampaignMotion } from "../campaign-motion";
+import { Lottie } from "../lottie";
 import { Reveal } from "../reveal";
 import { Button, CheckSolid, Container, Media } from "../ui";
 import { SuiteStage } from "./suite";
@@ -25,8 +26,6 @@ const bodyClass = "mt-2 max-w-[48ch] text-[15px] leading-relaxed text-muted";
 
 export function Bento({ data }: { data: HomeContent["bento"] }) {
   const { intro, voice, inbox, campaigns, booking } = data;
-  const voiceImage = voice.image?.src ? voice.image : defaultHomeContent.bento.voice.image;
-  const inboxImage = inbox.image?.src ? inbox.image : defaultHomeContent.bento.inbox.image;
 
   return (
     <section id="solutions" className="border-y border-line bg-white py-10 md:py-16 lg:py-20">
@@ -50,12 +49,15 @@ export function Bento({ data }: { data: HomeContent["bento"] }) {
         </Reveal>
 
         <Reveal className="mt-7 grid gap-5 lg:grid-cols-[1.07fr_0.93fr]" stagger={0.09}>
-          <article className="relative isolate flex flex-col overflow-hidden rounded-[24px] border border-line bg-surface p-4 sm:min-h-[480px] sm:items-end sm:justify-end sm:bg-ink sm:p-8">
-            <div className="-mx-4 -mt-4 aspect-[1.68] sm:absolute sm:inset-0 sm:-z-20 sm:m-0 sm:aspect-auto">
-              <Media image={voiceImage} variant="plain" sizes="(max-width: 1023px) 100vw, 55vw" className="h-full w-full [&_img]:object-[45%_65%]" />
+          <article className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-brand/12 bg-gradient-to-b from-brand-soft/80 to-white">
+            <div className="mx-4 mt-4 grid place-items-center rounded-[16px] bg-white/70 sm:mx-6 sm:mt-6">
+              <Lottie
+                src="/lottie/voice-ai.json"
+                label="An AI receptionist with a headset answering calls and messages around the clock"
+                className="aspect-square w-full max-w-[300px] sm:max-w-[330px]"
+              />
             </div>
-            <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-t from-ink/48 via-ink/12 to-transparent sm:block" />
-            <div className="relative -mt-5 rounded-[18px] bg-white/97 p-5 shadow-lift sm:mt-0 sm:max-w-[40ch] sm:p-6">
+            <div className="p-6 pt-5 sm:p-8 sm:pt-6">
               <h3 className={titleClass}>{voice.heading}</h3>
               <p className={bodyClass}>{voice.body}</p>
               <FeaturePoints bullets={voice.bullets} />
@@ -70,10 +72,12 @@ export function Bento({ data }: { data: HomeContent["bento"] }) {
               <FeaturePoints bullets={inbox.bullets} />
               <Button cta={inbox.cta} variant="outline" className="mt-5 w-fit" />
             </div>
-            <div className="relative isolate mx-4 mt-auto min-h-[210px] overflow-hidden rounded-[16px] sm:mx-6 sm:min-h-[260px]">
-              <div className="absolute inset-0">
-                <Media image={inboxImage} variant="plain" sizes="(max-width: 1023px) 100vw, 44vw" className="h-full w-full [&_img]:object-[66%_center]" />
-              </div>
+            <div className="relative isolate mx-4 mt-auto min-h-[230px] overflow-hidden rounded-[16px] bg-white/70 sm:mx-6 sm:min-h-[280px]">
+              <Lottie
+                src="/lottie/inbox.json"
+                label="Two people chatting in message bubbles"
+                className="absolute inset-y-0 right-0 w-[68%]"
+              />
               <div className="absolute bottom-3 left-3 w-[48%] max-w-[230px] rounded-[12px] border border-white/85 bg-white/90 px-1.5 py-2 shadow-lift sm:bottom-4 sm:left-4">
                 <SuiteStage idPrefix="bento-stage" layout="tile" className="w-full" />
               </div>

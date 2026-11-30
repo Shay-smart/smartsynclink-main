@@ -88,12 +88,12 @@ const RENDER: Record<string, Render> = {
 
   site: (d: HomeContent["site"], ctx) => <Site data={d} story={storyFor(ctx.pageKey)} />,
   suite: (d: HomeContent["suite"], ctx) => <Suite data={d} story={storyFor(ctx.pageKey)} />,
-  funnel: (d: HomeContent["funnel"]) => <Funnel data={d} />,
+  funnel: (d: HomeContent["funnel"], ctx) => <Funnel data={d} pageKey={ctx.pageKey} />,
   steps: (d: HomeContent["steps"]) => <Steps data={d} />,
   pricing: (d: HomeContent["pricing"]) => <Pricing data={d} />,
   finalCta: (d: HomeContent["finalCta"]) => <FinalCta data={d} />,
 
-  industrySolutions: (d: IndustrySolutionsContent) => <IndustrySolutions data={d} />,
+  industrySolutions: (d: IndustrySolutionsContent, ctx) => <IndustrySolutions data={d} story={storyFor(ctx.pageKey)} />,
   industryProblem: (d: IndustryContent["problem"]) => <IndustryProblem data={d} />,
   industryJourney: (d: IndustryContent["journey"]) => <IndustryJourney data={d} />,
   industryReels: (d: IndustryContent["reels"]) => <IndustryReels data={d} />,

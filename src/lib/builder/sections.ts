@@ -61,7 +61,7 @@ export const SECTIONS: Record<string, SectionMeta> = {
   pricing: meta({ label: "Pricing", group: "Shared", description: "The three plan cards.", defaults: home.pricing, linked: true }),
   finalCta: meta({ label: "Final call to action", group: "Shared", description: "Closing banner with the Try Now orb.", defaults: home.finalCta, linked: true }),
 
-  industrySolutions: meta({ label: "Industry solutions", group: "Industry", description: "Industry-specific offer, photo and appointment button.", defaults: industrySolutions["industry:aesthetics"] }),
+  industrySolutions: meta({ label: "Industry solutions", group: "Industry", description: "Industry-specific offer, animation and appointment button.", defaults: industrySolutions["industry:aesthetics"] }),
   industryProblem: meta({ label: "Industry problem", group: "Industry", description: "The problem cards for an industry.", defaults: industry.problem }),
   industryJourney: meta({ label: "Industry journey", group: "Industry", description: "Journey steps bento.", defaults: industry.journey }),
   industryReels: meta({ label: "Reels", group: "Industry", description: "Vertical 9:16 video slider. On a page with an industry hero, the clips play in the hero's right column.", defaults: industry.reels }),

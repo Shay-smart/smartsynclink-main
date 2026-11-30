@@ -115,7 +115,6 @@ export const defaultHomeContent = {
     voice: {
       heading: "Smart Voice AI",
       body: "An AI receptionist that answers, routes, and books straight into your calendar.",
-      image: { src: "/images/solutions-voice-ai.webp", alt: "An incoming call on a phone beside a front-desk appointment planner" } as Media,
       bullets: [
         {
           title: "Never Miss A Call",
@@ -150,7 +149,6 @@ export const defaultHomeContent = {
         },
       ] as Bullet[],
       cta: { label: "Book A Demo", href: "#call" } as Cta,
-      image: { src: "/images/solutions-booking-desk.webp", alt: "A business owner checking client bookings on a laptop" } as Media,
     },
     campaigns: {
       heading: "One-Click Marketing Campaigns",
