@@ -100,7 +100,7 @@ const CLIP_SECONDS = [undefined, 2.5];
  */
 const SHOW_PLAYLIST = false;
 const PREVIEW_CLIP = {
-  src: "https://t90181364563.p.clickup-attachments.com/t90181364563/bc0688fc-7af2-427f-801e-402adc64ac10/SmartSync-Plugged-In-v3-16x9.mp4?open=true",
+  src: "https://res.cloudinary.com/yqi0mklw/video/upload/v1796075367/SmartSync-Plugged-In-v3-16x9.mp4",
   alt: "SmartSync, plugged in",
   wide: true,
 };
