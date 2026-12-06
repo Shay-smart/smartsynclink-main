@@ -2,7 +2,7 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useLayoutEffect, type RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,18 +14,80 @@ gsap.registerPlugin(ScrollTrigger);
  * reduced motion — so the markup must be readable with no animation applied.
  * That means: animate *in* with `.from()`, never leave elements hidden by CSS.
  */
+/**
+ * Setups wait in one queue and run in small batches when the browser is idle,
+ * not inside React's hydration commit. There are 50-odd animated blocks on the
+ * home page; set up there, each one (and each ScrollTrigger.refresh() after it)
+ * forced a layout of the whole page, which made one multi-second task that froze
+ * the phone. Each batch reads every element's position in one pass first (one
+ * layout), then runs the setups, and a single refresh follows the last batch.
+ */
+type Job = { el: Element; run: (inView: boolean) => void; cancelled: boolean };
+const queue: Job[] = [];
+let pending = false;
+let refreshTimer = 0;
+
+const idle = (cb: () => void) =>
+  typeof window.requestIdleCallback === "function"
+    ? window.requestIdleCallback(cb, { timeout: 1200 })
+    : window.setTimeout(cb, 40);
+
+function drain() {
+  const started = performance.now();
+  const batch: Job[] = [];
+  while (queue.length && batch.length < 8) {
+    const job = queue.shift()!;
+    if (!job.cancelled) batch.push(job);
+  }
+  // all reads first, then all writes: one layout for the whole batch
+  const vh = window.innerHeight;
+  const inView = batch.map((job) => {
+    const r = job.el.getBoundingClientRect();
+    return r.top < vh && r.bottom > 0;
+  });
+  batch.forEach((job, i) => job.run(inView[i]));
+
+  if (queue.length) {
+    // keep each task short; if this batch ran long, give the frame back first
+    if (performance.now() - started > 40) window.setTimeout(() => idle(drain), 0);
+    else idle(drain);
+    return;
+  }
+  pending = false;
+  // fonts and images land after layout, which moves every trigger point
+  window.clearTimeout(refreshTimer);
+  refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+}
+
+function enqueue(job: Job) {
+  queue.push(job);
+  if (!pending) {
+    pending = true;
+    idle(drain);
+  }
+}
+
 export function useGsap<T extends Element>(
   ref: RefObject<T | null>,
-  /** May return a cleanup, for anything it starts that GSAP does not own (an observer, say). */
-  setup: (g: typeof gsap, el: T) => void | (() => void),
+  /**
+   * May return a cleanup, for anything it starts that GSAP does not own (an observer, say).
+   * `inView`: the element was already on screen when its turn came, so an entrance would
+   * hide something the visitor can already see.
+   */
+  setup: (g: typeof gsap, el: T, inView: boolean) => void | (() => void),
 ) {
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", (context) => {
-      const cleanup = setup(gsap, el);
+    let mm: gsap.MatchMedia | null = null;
+    const job: Job = {
+      el,
+      cancelled: false,
+      run: (inView) => {
+        mm = gsap.matchMedia();
+        mm.add("(prefers-reduced-motion: no-preference)", (context) => {
+      const cleanup = setup(gsap, el, inView);
 
       // Endless idle loops (repeat: -1) change something every frame, and on a
       // page this long every frame re-layerizes all of it — even when the loop
@@ -49,12 +111,15 @@ export function useGsap<T extends Element>(
         el.removeAttribute("data-offscreen");
         cleanup?.();
       };
-    });
+        });
+      },
+    };
+    enqueue(job);
 
-    // Fonts and images land after layout, which moves every trigger point.
-    ScrollTrigger.refresh();
-
-    return () => mm.revert();
+    return () => {
+      job.cancelled = true;
+      mm?.revert();
+    };
     // setup is defined inline at the call site; re-running on every render
     // would restart the timeline, so mount-only is deliberate.
     // eslint-disable-next-line react-hooks/exhaustive-deps

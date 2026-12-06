@@ -34,7 +34,10 @@ export function Reveal({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useGsap(ref, (gsap, el) => {
+  useGsap(ref, (gsap, el, inView) => {
+    // already on screen by the time its setup ran: hiding it now to fade it
+    // back in would read as a flicker, so it simply stays
+    if (inView) return;
     const phone = window.matchMedia("(max-width: 640px)").matches;
     const targets = stagger ? Array.from(el.children) : [el];
     if (!targets.length) return;
