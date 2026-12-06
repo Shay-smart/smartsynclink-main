@@ -93,7 +93,7 @@ export function Bento({ data }: { data: HomeContent["bento"] }) {
               <h3 className={titleClass}>{campaigns.heading}</h3>
               <p className={bodyClass}>{campaigns.body}</p>
               <FeaturePoints bullets={campaigns.bullets} />
-              <Button cta={campaigns.cta} variant="outline" className="mt-5 w-fit" />
+              <Button cta={campaigns.cta} about={campaigns.heading} variant="outline" className="mt-5 w-fit" />
             </div>
             <div className="relative isolate grid min-w-0 place-items-center overflow-hidden bg-brand-soft p-4 sm:p-6">
               {campaigns.image?.src ? (

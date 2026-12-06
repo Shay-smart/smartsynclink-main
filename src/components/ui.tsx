@@ -306,8 +306,15 @@ export function Button({
   cta,
   variant = "primary",
   className = "",
+  about,
 }: {
   cta: Cta;
+  /**
+   * What the link is about, read only by screen readers and search engines.
+   * Use it when the visible label is generic ("Learn More"), so the link still
+   * says where it goes.
+   */
+  about?: string;
   variant?: "primary" | "outline" | "white" | "ghost-light";
   className?: string;
 }) {
@@ -336,6 +343,7 @@ export function Button({
       className={`inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 text-[16px] font-medium transition-all duration-200 active:scale-[0.98] ${skin} ${focusRing} ${className}`}
     >
       {cta.label}
+      {about ? <span className="sr-only"> about {about}</span> : null}
     </a>
   );
 }
@@ -350,7 +358,7 @@ export function Badge({ children }: { children: React.ReactNode }) {
 
 export function Stars({ count = 5 }: { count?: number }) {
   return (
-    <div className="flex gap-0.5 text-amber-500" aria-label={`${count} out of 5 stars`}>
+    <div className="flex gap-0.5 text-amber-500" role="img" aria-label={`${count} out of 5 stars`}>
       {Array.from({ length: count }).map((_, i) => (
         <Star key={i} className="size-3.5" />
       ))}

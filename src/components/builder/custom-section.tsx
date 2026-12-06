@@ -404,7 +404,7 @@ function renderWidget(w: Widget, path: string, ctx: Ctx): ReactNode {
           className={`flex h-full flex-col rounded-[24px] p-7 text-left sm:p-8 ${ctx.inverted ? "bg-white/10 ring-1 ring-white/15" : "border border-line bg-white"}`}
         >
           {stars ? (
-            <div className="flex gap-0.5 text-amber-400" aria-label={`${stars} out of 5 stars`}>
+            <div className="flex gap-0.5 text-amber-400" role="img" aria-label={`${stars} out of 5 stars`}>
               {Array.from({ length: stars }).map((_, i) => (
                 <Star key={i} className="size-4" />
               ))}
