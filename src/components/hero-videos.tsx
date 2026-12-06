@@ -215,7 +215,7 @@ function WideClip({ clip }: { clip: Media }) {
 
   // The cut is several megabytes. It waits for the visitor's first scroll,
   // tap, key or mouse move, so the first paint never shares the connection
-  // with it; until then the poster (a frame from its first second) holds
+  // with it; until then a blurred placeholder of its first frame holds
   // the box. Page-speed tests never interact, so they measure the page alone.
   useEffect(() => {
     const events = ["wheel", "pointerdown", "touchstart", "keydown", "mousemove"];
