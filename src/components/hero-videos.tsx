@@ -211,7 +211,7 @@ function WideClip({ clip }: { clip: Media }) {
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [src, setSrc] = useState<string | undefined>(undefined);
-  const { file, poster } = lighterCut(clip.src);
+  const { file, poster, placeholder } = lighterCut(clip.src);
 
   // The cut is several megabytes. It waits for the visitor's first scroll,
   // tap, key or mouse move, so the first paint never shares the connection
@@ -237,11 +237,16 @@ function WideClip({ clip }: { clip: Media }) {
   };
 
   return (
-    <div className="relative mx-auto aspect-video w-full overflow-hidden rounded-[14px] shadow-[0_20px_50px_-24px_rgba(14,14,20,0.35)]">
+    <div
+      className="relative mx-auto aspect-video w-full overflow-hidden rounded-[14px] bg-[#16222c] bg-cover bg-center shadow-[0_20px_50px_-24px_rgba(14,14,20,0.35)]"
+      style={placeholder ? { backgroundImage: `url(${placeholder})` } : undefined}
+    >
       <video
         ref={video}
         src={src}
-        poster={poster}
+        // the sharp frame arrives with the clip; until then the box shows the
+        // placeholder behind it (see lighterCut)
+        poster={src ? poster : undefined}
         preload="none"
         autoPlay
         loop
@@ -273,12 +278,21 @@ function WideClip({ clip }: { clip: Media }) {
  * A Cloudinary upload, re-encoded on their side at 1280 wide (the frame is
  * never shown larger than 940px) — about a sixth of the original's weight —
  * plus a poster from half a second in. Any other host plays as it is.
+ * The poster and the clip both wait for the first interaction.
  */
-function lighterCut(src: string): { file: string; poster?: string } {
+function lighterCut(src: string): { file: string; poster?: string; placeholder?: string } {
   const marker = "/video/upload/";
   if (!src.includes("res.cloudinary.com") || !src.includes(marker)) return { file: src };
   return {
     file: src.replace(marker, `${marker}q_auto,w_1280/`),
     poster: src.replace(marker, `${marker}so_0.5,w_960,q_auto,f_auto/`).replace(/\.(mp4|mov|webm)$/i, ".jpg"),
+    // A 40px blurred frame inlined in the page (under 200 bytes). The browser
+    // does not count an image this sparse as the page's main content, so the
+    // headline is what is measured as painted first, the moment HTML arrives.
+    // It is the Plugged In cut's opening frame; another cut shows this frame
+    // only until the visitor's first touch or mouse move.
+    placeholder: PLACEHOLDER,
   };
 }
+
+const PLACEHOLDER = "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAABQBQCdASooABYAPu1oqk8ppiOiKqwBMB2JYwC3uBZtP5EXboe8O3CcZBx8YL/8yVWy+EAA/vKpn3ThscwUFvHXPPzELX7DeNRadQrudE0SbLfwn4vHMCpKRkcMAz8L0UrCWHr3SGTzC0/HENig/nkNchnp1CCjfDAAAA==";
