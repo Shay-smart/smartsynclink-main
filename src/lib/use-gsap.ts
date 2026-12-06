@@ -5,6 +5,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, type RefObject } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
+// ScrollTrigger re-measures the whole page on the window "load" event by
+// default. Nothing is set up by then (setups wait for the first interaction and
+// end with their own refresh), so that pass is pure layout work while the page
+// is settling. Keep the other triggers.
+ScrollTrigger.config({ autoRefreshEvents: "visibilitychange,DOMContentLoaded,resize" });
 
 /**
  * Scoped GSAP setup for one element.
