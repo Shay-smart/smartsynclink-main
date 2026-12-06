@@ -246,6 +246,8 @@ export function PagePreview({ x, y, h = 720 }: { x: number; y: number; h?: numbe
         <img
           src="/images/funnel-editor-imgs/img1.webp"
           alt=""
+          loading="lazy"
+          decoding="async"
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
       </Box>

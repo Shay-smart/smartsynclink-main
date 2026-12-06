@@ -87,9 +87,9 @@ export function Flipbook({
           alt={i === 0 ? shot.alt : ""}
           fill
           sizes={sizes}
-          // the resting frame is the one worth fetching early
           priority={false}
-          loading={i === 0 ? "eager" : "lazy"}
+          // below the fold wherever it is used, so even the resting frame waits
+          loading="lazy"
           aria-hidden={i === 0 ? undefined : true}
           className={`${fit === "contain" ? "object-contain object-bottom" : "object-cover"} ${
             i === frame ? "opacity-100" : "opacity-0"

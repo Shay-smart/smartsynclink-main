@@ -103,6 +103,8 @@ function FunnelCard({ card }: { card: Card }) {
         <img
           src={card.image}
           alt=""
+          loading="lazy"
+          decoding="async"
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
       </Box>

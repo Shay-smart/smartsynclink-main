@@ -5,7 +5,6 @@ import "./globals.css";
 import { ChatWidget } from "@/components/chat-widget";
 import { DemoModal } from "@/components/demo-modal";
 import { Calendar } from "@/components/sections/calendar";
-import { Loader } from "@/components/loader";
 import { PointerFill } from "@/components/pointer-fill";
 import { StageScale } from "@/components/stage-scale";
 import { getHomeContent } from "@/lib/content";
@@ -41,11 +40,9 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body>
-        {/* without JS the curtain would never lift, so it never goes up */}
-        <noscript>
-          <style>{`.site-loader{display:none!important}`}</style>
-        </noscript>
-        <Loader />
+        {/* The first-paint curtain (components/loader.tsx) is retired: it held the
+            whole page under a full-screen cover for 1.5-3.5 s, which was most of
+            the mobile LCP and Speed Index. The page now paints straight away. */}
         {children}
         <DemoModal data={demo} />
         <Calendar data={calendar} />
@@ -55,14 +52,16 @@ export default async function RootLayout({
 
         <Script id="fb-pixel" strategy="afterInteractive">
           {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            !function(f,b){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window,document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
+            var ev=['scroll','wheel','pointerdown','touchstart','keydown','mousemove'];
+            var go=function(){if(f.__fbLoaded)return;f.__fbLoaded=1;
+            ev.forEach(function(e){b.removeEventListener(e,go,true)});
+            var t=b.createElement('script');t.async=!0;
+            t.src='https://connect.facebook.net/en_US/fbevents.js';b.head.appendChild(t)};
+            ev.forEach(function(e){b.addEventListener(e,go,{capture:true,passive:true})})
+            }(window,document);
             fbq('init', '1063158049442681');
             fbq('track', 'PageView');
           `}

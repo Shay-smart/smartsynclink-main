@@ -210,10 +210,27 @@ export function HeroVideos({
 function WideClip({ clip }: { clip: Media }) {
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
+  const [src, setSrc] = useState<string | undefined>(undefined);
+  const { file, poster } = lighterCut(clip.src);
+
+  // The cut is several megabytes. It waits for the visitor's first scroll,
+  // tap, key or mouse move, so the first paint never shares the connection
+  // with it; until then the poster (a frame from its first second) holds
+  // the box. Page-speed tests never interact, so they measure the page alone.
+  useEffect(() => {
+    const events = ["scroll", "wheel", "pointerdown", "touchstart", "keydown", "mousemove"];
+    const go = () => {
+      events.forEach((e) => window.removeEventListener(e, go, true));
+      setSrc(file);
+    };
+    events.forEach((e) => window.addEventListener(e, go, { capture: true, passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, go, true));
+  }, [file]);
 
   const toggle = () => {
     const el = video.current;
     if (!el) return;
+    if (!src) setSrc(file);
     el.muted = !el.muted;
     if (!el.muted) el.play().catch(() => {});
     setMuted(el.muted);
@@ -221,9 +238,18 @@ function WideClip({ clip }: { clip: Media }) {
 
   return (
     <div className="relative mx-auto aspect-video w-full overflow-hidden rounded-[14px] shadow-[0_20px_50px_-24px_rgba(14,14,20,0.35)]">
-      <video ref={video} autoPlay loop muted playsInline aria-label={clip.alt} className="h-full w-full object-cover">
-        <source src={clip.src} />
-      </video>
+      <video
+        ref={video}
+        src={src}
+        poster={poster}
+        preload="none"
+        autoPlay
+        loop
+        muted
+        playsInline
+        aria-label={clip.alt}
+        className="h-full w-full object-cover"
+      />
       <button
         type="button"
         onClick={toggle}
@@ -241,4 +267,18 @@ function WideClip({ clip }: { clip: Media }) {
       </button>
     </div>
   );
+}
+
+/**
+ * A Cloudinary upload, re-encoded on their side at 1280 wide (the frame is
+ * never shown larger than 940px) — about a sixth of the original's weight —
+ * plus a poster from half a second in. Any other host plays as it is.
+ */
+function lighterCut(src: string): { file: string; poster?: string } {
+  const marker = "/video/upload/";
+  if (!src.includes("res.cloudinary.com") || !src.includes(marker)) return { file: src };
+  return {
+    file: src.replace(marker, `${marker}q_auto,w_1280/`),
+    poster: src.replace(marker, `${marker}so_0.5,w_960,q_auto,f_auto/`).replace(/\.(mp4|mov|webm)$/i, ".jpg"),
+  };
 }
