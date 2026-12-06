@@ -9,7 +9,9 @@ gsap.registerPlugin(ScrollTrigger);
 // default. Nothing is set up by then (setups wait for the first interaction and
 // end with their own refresh), so that pass is pure layout work while the page
 // is settling. Keep the other triggers.
-ScrollTrigger.config({ autoRefreshEvents: "visibilitychange,DOMContentLoaded,resize" });
+if (typeof window !== "undefined") {
+  ScrollTrigger.config({ autoRefreshEvents: "visibilitychange,DOMContentLoaded,resize" });
+}
 
 /**
  * Scoped GSAP setup for one element.
