@@ -6,6 +6,7 @@ import { SHOWCASE } from "../story-sites";
 import { BOARD, PHONE, PhoneFrame } from "../suite-mockup";
 import { SuiteLockup } from "../suite-logo";
 import { Button, Container } from "../ui";
+import { Deferred } from "../deferred";
 
 /**
  * The page's site on the desktop with the phone over its bottom-right corner,
@@ -101,7 +102,7 @@ function Stage({
   return (
     <div role="img" aria-label={label} className={`suite-stage relative ${className}`} style={{ aspectRatio: `${w} / ${h}` }}>
       <div className="suite-board" style={{ width: w, height: h, ["--stage-w" as string]: `${w}px` }}>
-        {children}
+        <Deferred>{children}</Deferred>
       </div>
       {pins.map(([x, y], i) => (
         <Pin

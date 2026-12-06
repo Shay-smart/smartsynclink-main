@@ -6,6 +6,8 @@ import { Lottie } from "../lottie";
 import { Reveal } from "../reveal";
 import { Button, CheckSolid, Container, Media } from "../ui";
 import { SuiteStage } from "./suite";
+import { Deferred } from "../deferred";
+import { CampaignBox } from "../campaign-art";
 
 function FeaturePoints({ bullets }: { bullets: Bullet[] }) {
   if (!bullets.length) return null;
@@ -43,7 +45,7 @@ export function Bento({ data }: { data: HomeContent["bento"] }) {
             {intro.image?.src ? (
               <Media image={intro.image} variant="plain" sizes="190px" fit="contain" className="aspect-square w-full" />
             ) : (
-              <AssistantOrb />
+              <Deferred fallback={<div className="aspect-[404/388] w-full" />}><AssistantOrb /></Deferred>
             )}
           </div>
         </Reveal>
@@ -101,7 +103,7 @@ export function Bento({ data }: { data: HomeContent["bento"] }) {
                   <Media image={campaigns.image} variant="plain" sizes="(max-width: 1023px) 100vw, 58vw" className="h-full w-full" />
                 </div>
               ) : null}
-              <CampaignMotion layout="wide" className="w-full max-w-[565px]" />
+              <Deferred fallback={<CampaignBox layout="wide" className="w-full max-w-[565px]" />}><CampaignMotion layout="wide" className="w-full max-w-[565px]" /></Deferred>
             </div>
           </article>
         </Reveal>

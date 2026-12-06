@@ -8,6 +8,7 @@ import { SuiteWalkthrough } from "../suite-walkthrough";
 import { LiveDashboard, LivePhone } from "../live-suite";
 import { BOARD, PHONE } from "../suite-mockup";
 import { Button, Container } from "../ui";
+import { Deferred } from "../deferred";
 
 /**
  * Arrangements of the same two shots, on the stage's own pixel grid.
@@ -63,7 +64,10 @@ export function SuiteStage({
     transform: `scale(${STAGE.scale})`,
     transformOrigin: "0 0",
   } as const;
+  // The whole drawing waits for the first interaction (see Deferred); the
+  // placeholder holds its exact box so nothing moves when it arrives.
   return (
+    <Deferred fallback={<div className={`relative ${className}`} style={{ aspectRatio: `${STAGE.w} / ${STAGE.h}` }} />}>
     <StageMotion
       intro={intro}
       story={story}
@@ -104,6 +108,7 @@ export function SuiteStage({
         </div>
       </div>
     </StageMotion>
+    </Deferred>
   );
 }
 

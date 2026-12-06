@@ -326,3 +326,9 @@ export function CampaignArt({ layout }: { layout: CampaignLayout }) {
     </>
   );
 }
+
+/** An empty box the size of the campaign drawing, held while the drawing waits (see Deferred). */
+export function CampaignBox({ layout, className = "" }: { layout: CampaignLayout; className?: string }) {
+  const L = CAMPAIGN_LAYOUTS[layout];
+  return <div className={`relative ${className}`} style={{ aspectRatio: `${L.w} / ${L.h}` }} />;
+}

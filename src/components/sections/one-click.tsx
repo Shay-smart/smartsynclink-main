@@ -3,6 +3,8 @@ import { CampaignMotion } from "../campaign-motion";
 import { OneClickVideo } from "../one-click-video";
 import { Reveal } from "../reveal";
 import { Badge, Button, Container } from "../ui";
+import { Deferred } from "../deferred";
+import { CampaignBox } from "../campaign-art";
 
 /**
  * One-click campaigns: the sequence on one side, the walkthrough on the other.
@@ -131,8 +133,8 @@ export function OneClick({ data }: { data: HomeContent["oneClick"] }) {
           ) : (
             <>
               {/* portrait below sm, landscape above — one drawing, two arrangements */}
-              <CampaignMotion layout="tall" className="w-full sm:hidden" />
-              <CampaignMotion layout="wide" className="hidden w-full sm:block" />
+              <Deferred fallback={<CampaignBox layout="tall" className="w-full sm:hidden" />}><CampaignMotion layout="tall" className="w-full sm:hidden" /></Deferred>
+              <Deferred fallback={<CampaignBox layout="wide" className="hidden w-full sm:block" />}><CampaignMotion layout="wide" className="hidden w-full sm:block" /></Deferred>
             </>
           )}
         </Reveal>

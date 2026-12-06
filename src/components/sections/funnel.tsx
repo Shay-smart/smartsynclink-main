@@ -9,6 +9,7 @@ import { FunnelShowcase } from "../funnel/showcase";
 import { Reveal } from "../reveal";
 import { SuiteLockup } from "../suite-logo";
 import { Button, Container } from "../ui";
+import { Deferred } from "../deferred";
 
 type FunnelExample = HomeContent["funnel"]["example"];
 
@@ -111,6 +112,9 @@ export function Funnel({ data, pageKey }: { data: HomeContent["funnel"]; pageKey
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-[8%] top-[15%] bottom-0 rounded-full bg-[radial-gradient(closest-side,rgba(51,0,234,0.14),transparent)] blur-2xl"
           />
+          {/* the three drawn screens are most of this section's HTML; they arrive
+              with the visitor's first interaction (see Deferred) */}
+          <Deferred fallback={<div className="relative" style={{ aspectRatio: `${FUNNEL_BOARD.w} / ${FUNNEL_BOARD.h}` }} />}>
           <FunnelShowcase
             tabs={data.tabs}
             width={FUNNEL_BOARD.w}
@@ -130,6 +134,7 @@ export function Funnel({ data, pageKey }: { data: HomeContent["funnel"]; pageKey
               ],
             }}
           />
+          </Deferred>
         </div>
       </Container>
     </section>
