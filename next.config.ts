@@ -7,9 +7,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "images.pexels.com" }],
   },
   experimental: {
-    // The site's CSS (~22KB compressed) goes into the HTML instead of three
-    // render-blocking requests, so the first paint no longer waits on them.
-    inlineCss: true,
     serverActions: {
       // Uploads ride a Server Action, whose body defaults to 1MB — too small
       // for a hero clip. 6MB leaves room above the 4MB the picker allows, for
