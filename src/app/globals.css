@@ -899,3 +899,16 @@ html[data-demo] chat-widget:not([role="dialog"] *) {
 .suite-board [style*="color:#3B82F6" i] { color: #1d4ed8 !important; }
 .suite-board [style*="color:#8A8A8A" i] { color: #636363 !important; }
 .suite-board [style*="color:#C9BC9F" i] { color: #7a6a47 !important; }
+
+/* --- off-screen sections skip layout until they come near -----------------
+ * Every block after the first in <main> is laid out only when it nears the
+ * viewport. The page renders the same; the browser just stops laying out the
+ * whole 16,000px page on every early pass (first paint, font swap), which was
+ * what the mobile page-speed test counted against the Speed Index.
+ * `auto 900px` holds a placeholder height until each block has been laid out
+ * once, then remembers its real height, so the scrollbar does not jump.
+ */
+main > * + * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
