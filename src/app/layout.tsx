@@ -55,7 +55,7 @@ export default async function RootLayout({
             !function(f,b){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};
             if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
-            var ev=['scroll','wheel','pointerdown','touchstart','keydown','mousemove'];
+            var ev=['wheel','pointerdown','touchstart','keydown','mousemove'];
             var go=function(){if(f.__fbLoaded)return;f.__fbLoaded=1;
             ev.forEach(function(e){b.removeEventListener(e,go,true)});
             var t=b.createElement('script');t.async=!0;

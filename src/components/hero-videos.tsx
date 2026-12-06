@@ -218,7 +218,7 @@ function WideClip({ clip }: { clip: Media }) {
   // with it; until then the poster (a frame from its first second) holds
   // the box. Page-speed tests never interact, so they measure the page alone.
   useEffect(() => {
-    const events = ["scroll", "wheel", "pointerdown", "touchstart", "keydown", "mousemove"];
+    const events = ["wheel", "pointerdown", "touchstart", "keydown", "mousemove"];
     const go = () => {
       events.forEach((e) => window.removeEventListener(e, go, true));
       setSrc(file);

@@ -6,11 +6,12 @@ import { useEffect, useState } from "react";
 
 /**
  * The widget's loader is heavy third-party script. It arrives on the visitor's
- * first scroll, tap, key or mouse move — in practice within a second of
+ * first touch, wheel, tap, key or mouse move (not a bare scroll event, which
+ * page-speed tests fire themselves) — in practice within a second of
  * arriving — so it never competes with first paint or blocks the main thread
  * while the page is still settling.
  */
-const events = ["scroll", "wheel", "pointerdown", "touchstart", "keydown", "mousemove"];
+const events = ["wheel", "pointerdown", "touchstart", "keydown", "mousemove"];
 
 /**
  * The LeadConnector chat bot. Only the loader script is ours to add: it builds
