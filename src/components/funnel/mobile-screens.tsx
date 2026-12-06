@@ -151,7 +151,7 @@ export function FunnelListMobile() {
         >
           <Box x={6} y={6} w={CARD.w - 14} h={80} style={{ borderRadius: 7, overflow: "hidden", background: "#0B0B0B" }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a thumbnail inside a scaled mockup */}
-            <img
+            <img loading="lazy" decoding="async"
               src={card.image}
               alt=""
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}

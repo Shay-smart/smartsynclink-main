@@ -118,7 +118,7 @@ export function RealtorSite({ mode = "stage" }: { mode?: SiteMode }) {
       {/* the home, standing between the copy and the form */}
       <Box x={600} y={690} w={420} h={40} style={{ background: "radial-gradient(closest-side, rgba(12,54,40,.22), transparent)" }} />
       {/* eslint-disable-next-line @next/next/no-img-element -- a photo inside a scaled mockup */}
-      <img src={PHOTO} alt="" style={{ position: "absolute", left: 612, top: 248, height: 470 }} />
+      <img loading="lazy" decoding="async" src={PHOTO} alt="" style={{ position: "absolute", left: 612, top: 248, height: 470 }} />
 
       {/* the listing she asks about, over the form */}
       <Box x={CARD.x} y={196} w={CARD.w} h={104} style={{ background: "#fff", borderRadius: 16, boxShadow: "0 22px 50px -30px rgba(12,54,40,.5)" }}>
@@ -250,7 +250,7 @@ export function RealtorSiteMobile({ mode = "stage" }: { mode?: SiteMode }) {
           Just listed · 412 Oak Lane
         </T>
         {/* eslint-disable-next-line @next/next/no-img-element -- a photo inside a scaled mockup */}
-        <img src={PHOTO} alt="" style={{ position: "absolute", right: -6, bottom: 0, height: 124 }} />
+        <img loading="lazy" decoding="async" src={PHOTO} alt="" style={{ position: "absolute", right: -6, bottom: 0, height: 124 }} />
       </Box>
 
       <T x={16} y={228} s={15} w={700} c={GREEN_DEEP}>

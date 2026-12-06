@@ -88,7 +88,7 @@ export function ContractorSite({ mode = "stage" }: { mode?: SiteMode }) {
 
       {/* the header: a white card floating over the page */}
       <Box x={142} y={104} w={1425} h={84} style={{ background: "#fff", borderRadius: 16, boxShadow: "0 12px 32px -14px rgba(15,23,42,.28)" }}>
-        <img src={`${A}logo.webp`} alt="" style={{ position: "absolute", left: 70, top: 12, height: 60 }} />
+        <img loading="lazy" decoding="async" src={`${A}logo.webp`} alt="" style={{ position: "absolute", left: 70, top: 12, height: 60 }} />
         {NAV.map(([label, x]) => (
           <T key={label} x={x - 142} y={42} s={15.5} w={600} c="#1F2A44">
             {label}
@@ -140,7 +140,7 @@ export function ContractorSite({ mode = "stage" }: { mode?: SiteMode }) {
 
       {/* reviews, then the badges */}
       {[1, 2, 3, 4].map((n, i) => (
-        <img
+        <img loading="lazy" decoding="async"
           key={n}
           src={`${A}avatar${n}.webp`}
           alt=""
@@ -167,7 +167,7 @@ export function ContractorSite({ mode = "stage" }: { mode?: SiteMode }) {
               h={64}
               style={{ background: badge.blue ? BLUE : "rgba(255,255,255,.94)", borderRadius: 12, border: badge.blue ? "1px solid rgba(255,255,255,.4)" : "none" }}
             >
-              <img src={`${A}${badge.icon}.webp`} alt="" style={{ position: "absolute", left: 14, top: 15, width: 34, height: 34 }} />
+              <img loading="lazy" decoding="async" src={`${A}${badge.icon}.webp`} alt="" style={{ position: "absolute", left: 14, top: 15, width: 34, height: 34 }} />
               <T x={60} y={24} s={13.5} w={800} c={badge.blue ? "#fff" : NAVY}>
                 {badge.title}
               </T>
@@ -265,7 +265,7 @@ export function ContractorSiteMobile({ mode = "stage" }: { mode?: SiteMode }) {
       </Box>
 
       {/* header: their logo, one-tap call, the menu */}
-      <img src={`${A}logo.webp`} alt="" style={{ position: "absolute", left: 14, top: 40, height: 32 }} />
+      <img loading="lazy" decoding="async" src={`${A}logo.webp`} alt="" style={{ position: "absolute", left: 14, top: 40, height: 32 }} />
       <Box x={234} y={43} w={28} h={28} style={{ background: CRIMSON, borderRadius: "50%" }}>
         <Ico n="phone" x={14} y={14} s={13} c="#fff" sw={2} />
       </Box>

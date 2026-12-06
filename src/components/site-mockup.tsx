@@ -57,7 +57,7 @@ function Portrait({ x, y, w, h, r = 18 }: { x: number; y: number; w: number; h: 
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a photo inside a scaled mockup */}
-      <img
+      <img loading="lazy" decoding="async"
         src={PHOTO}
         alt=""
         style={{

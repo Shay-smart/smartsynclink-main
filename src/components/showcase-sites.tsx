@@ -227,7 +227,7 @@ export function IronwoodSite() {
             <path key={i} d={`M-40 ${330 - i * 70} L190 ${170 - i * 70} L420 ${330 - i * 70} L650 ${170 - i * 70} L880 ${330 - i * 70}`} fill="none" stroke="#fff" strokeWidth="3" />
           ))}
         </svg>
-        <img src={WORKER} alt="" style={{ position: "absolute", left: 300, bottom: 0, height: 400 }} />
+        <img loading="lazy" decoding="async" src={WORKER} alt="" style={{ position: "absolute", left: 300, bottom: 0, height: 400 }} />
       </Box>
       <Box x={968} y={238} w={250} h={78} style={{ background: "#fff", borderRadius: 16, boxShadow: "0 18px 40px -22px rgba(28,31,36,.55)" }}>
         <Box x={16} y={17} w={44} h={44} style={{ background: "#FFF1E8", borderRadius: 12 }}>
@@ -319,7 +319,7 @@ export function IronwoodSiteMobile() {
       ))}
 
       <Box x={12} y={232} w={284} h={106} style={{ background: `linear-gradient(150deg, ${ORANGE}, ${ORANGE_DEEP})`, borderRadius: 16, overflow: "hidden" }}>
-        <img src={WORKER} alt="" style={{ position: "absolute", right: 14, bottom: 0, height: 104 }} />
+        <img loading="lazy" decoding="async" src={WORKER} alt="" style={{ position: "absolute", right: 14, bottom: 0, height: 104 }} />
         <T x={16} y={34} s={20} w={800} c="#fff">
           2,400+
         </T>
