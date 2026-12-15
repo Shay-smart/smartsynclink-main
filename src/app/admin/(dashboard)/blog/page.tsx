@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/format";
 import { BtnLink, Card, Empty, PageHeader, Pill } from "@/components/admin/ui";
 import { FillCovers } from "@/components/admin/fill-covers";
 import { listPosts } from "@/lib/posts";
+import { isRetiredSlug } from "@/content/blog-redirects";
 import { deletePostAction } from "@/app/admin/actions";
 
 export default async function BlogPage() {
@@ -41,9 +42,13 @@ export default async function BlogPage() {
                   </p>
                 </div>
                 {post.source === "autopilot" ? <Pill tone="warn">AI</Pill> : null}
-                <Pill tone={post.status === "published" ? "good" : "neutral"}>
-                  {post.status}
-                </Pill>
+                {isRetiredSlug(post.slug) ? (
+                  <Pill tone="neutral">duplicate · redirected</Pill>
+                ) : (
+                  <Pill tone={post.status === "published" ? "good" : "neutral"}>
+                    {post.status}
+                  </Pill>
+                )}
                 <form action={deletePostAction}>
                   <input type="hidden" name="id" value={post.id} />
                   <button className="text-[13px] text-red-600 hover:underline">

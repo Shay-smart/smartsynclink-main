@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
+import { BLOG_REDIRECTS } from "./src/content/blog-redirects";
 
 const nextConfig: NextConfig = {
+  // Retired duplicate posts point permanently at the article kept for their
+  // search query, so old links and Google's index pass their value on.
+  async redirects() {
+    return Object.entries(BLOG_REDIRECTS).map(([from, to]) => ({
+      source: `/blog/${from}`,
+      destination: `/blog/${to}`,
+      permanent: true,
+    }));
+  },
   images: {
     // Blog covers come from Pexels (see lib/pexels.ts) and go through
     // next/image, which refuses a host it was not told about.

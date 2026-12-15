@@ -1,4 +1,5 @@
 import { sql } from "./db";
+import { RETIRED_SLUGS } from "@/content/blog-redirects";
 
 export type Autopilot = {
   enabled: boolean;
@@ -32,7 +33,8 @@ export async function publishedThisWeek() {
   const rows = await sql`
     select count(*)::int as n from posts
     where source = 'autopilot' and status = 'published'
-      and published_at > now() - interval '7 days'`;
+      and published_at > now() - interval '7 days'
+      and slug <> all(${RETIRED_SLUGS})`;
   return rows[0].n as number;
 }
 
@@ -94,7 +96,8 @@ export async function claimRun() {
            or next_run_at <= now() + make_interval(hours => greatest(every_hours, ${MIN_HOURS_BETWEEN_RUNS})) / 10)
       and (select count(*) from posts
            where source = 'autopilot' and status = 'published'
-             and published_at > now() - interval '7 days') < ${MAX_POSTS_PER_WEEK}
+             and published_at > now() - interval '7 days'
+             and slug <> all(${RETIRED_SLUGS})) < ${MAX_POSTS_PER_WEEK}
     returning id`;
   return rows.length > 0;
 }

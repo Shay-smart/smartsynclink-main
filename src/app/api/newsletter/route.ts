@@ -81,9 +81,11 @@ async function sendInquiryEmail(submission: SubmissionFields, id: string, apiKey
   if (!receipt?.id) throw new EmailError(502);
 }
 
-async function syncBlogInquiry(submission: SubmissionFields, pipelineId: string, stageId: string) {
+async function syncBlogInquiry(submission: SubmissionFields, pipelineId?: string, stageId?: string) {
   const contactId = await subscribeContact(contactFor(submission), []);
-  await createInquiryOpportunity(contactId, submission.name, pipelineId, stageId);
+  // a pipeline card only when one is configured; the contact, tags and note
+  // reach GHL either way
+  if (pipelineId && stageId) await createInquiryOpportunity(contactId, submission.name, pipelineId, stageId);
 
   const tasks = [addContactTags(contactId, tagsFor(submission)).catch((error) => logFailure("Inquiry tags", error))];
   const details = [
@@ -124,7 +126,7 @@ async function handleBlogInquiry(submission: SubmissionFields, id: string) {
   const from = process.env.RESEND_FROM_EMAIL?.trim();
   const [ghl, email] = await Promise.all([
     stored?.ghl === "sent" ? "sent" as const : deliver("Blog inquiry pipeline",
-      ghlReady() && pipelineId && stageId ? () => syncBlogInquiry(submission, pipelineId, stageId) : undefined),
+      ghlReady() ? () => syncBlogInquiry(submission, pipelineId, stageId) : undefined),
     stored?.emailDelivery === "sent" ? "sent" as const : deliver("Blog inquiry email",
       apiKey && from ? () => sendInquiryEmail(submission, id, apiKey, from) : undefined),
   ]);

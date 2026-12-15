@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { slugify } from "./services";
+import { isRetiredSlug } from "@/content/blog-redirects";
 
 export type Post = {
   id: string;
@@ -27,7 +28,10 @@ export async function listPosts(includeDrafts = false, { strict = false } = {}) 
           select * from posts
           where status = 'published' and published_at <= now()
           order by published_at desc`;
-    return rows as Post[];
+    // retired duplicates stay in the admin (and the autopilot's do-not-repeat
+    // list) but never reach the public blog, the sitemap or related posts
+    const posts = rows as Post[];
+    return includeDrafts ? posts : posts.filter((post) => !isRetiredSlug(post.slug));
   } catch (error) {
     if (strict) throw error;
     console.error("listPosts failed, serving an empty list:", error);
@@ -42,7 +46,9 @@ export async function getPost(idOrSlug: string, includeDrafts = false) {
            or (${/^[0-9a-f-]{36}$/i.test(idOrSlug)} and id::text = ${idOrSlug}))
       and (${includeDrafts} or (status = 'published' and published_at <= now()))
     limit 1`;
-  return (rows[0] as Post) ?? null;
+  const post = (rows[0] as Post) ?? null;
+  if (post && !includeDrafts && isRetiredSlug(post.slug)) return null;
+  return post;
 }
 
 /** Appends -2, -3 … until the slug is free. */
