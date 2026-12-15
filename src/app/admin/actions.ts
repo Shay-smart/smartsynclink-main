@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { getAutopilot, recordRun, saveAutopilot } from "@/lib/autopilot";
+import { getAutopilot, MIN_HOURS_BETWEEN_RUNS, recordRun, saveAutopilot } from "@/lib/autopilot";
 import { blogCategoryForTag } from "@/lib/blog-categories";
 import { writeAutopilotPost } from "@/lib/blog-writer";
 import {
@@ -266,7 +266,7 @@ export async function saveAutopilotAction(form: FormData) {
   await requireAdmin();
   await saveAutopilot({
     enabled: bool(form, "enabled"),
-    every_hours: Math.max(1, Math.round(num(form, "every_hours", 24))),
+    every_hours: Math.max(MIN_HOURS_BETWEEN_RUNS, Math.round(num(form, "every_hours", 84))),
     topics: str(form, "topics")
       .split("\n")
       .map((t) => t.trim())

@@ -130,7 +130,10 @@ async function handleBlogInquiry(submission: SubmissionFields, id: string) {
   ]);
 
   if (stored) await markBlogInquiry(id, ghl, email).catch((error) => logFailure("Inquiry delivery status update", error));
-  if (ghl === "sent" && email === "sent") return Response.json({ ok: true });
+  // The lead is safe once either channel has it (and it is in our own table
+  // regardless). Failing the visitor because only the backup email is missing
+  // told real prospects their inquiry didn't go through when it had.
+  if (ghl === "sent" || email === "sent") return Response.json({ ok: true });
 
   const error = stored
     ? `Your inquiry was saved. Delivery is temporarily incomplete. Please try again or email ${inbox}.`

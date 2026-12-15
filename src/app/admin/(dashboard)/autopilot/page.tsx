@@ -5,7 +5,7 @@ import { AutopilotRun } from "@/components/admin/autopilot-run";
 import { SaveRow } from "@/components/admin/save-row";
 import { TopicsField } from "@/components/admin/topics-field";
 import { getAiStatus } from "@/lib/ai-settings";
-import { getAutopilot } from "@/lib/autopilot";
+import { getAutopilot, MAX_POSTS_PER_WEEK, MIN_HOURS_BETWEEN_RUNS } from "@/lib/autopilot";
 import { BLOG_CATEGORIES } from "@/lib/blog-categories";
 import { saveAutopilotAction } from "@/app/admin/actions";
 
@@ -57,12 +57,12 @@ export default async function AutopilotPage() {
                 <input
                   name="every_hours"
                   type="number"
-                  min={1}
-                  defaultValue={cfg.every_hours}
+                  min={MIN_HOURS_BETWEEN_RUNS}
+                  defaultValue={Math.max(cfg.every_hours, MIN_HOURS_BETWEEN_RUNS)}
                   className={inputClass}
                 />
                 <span className="mt-1.5 block text-[13px] text-muted">
-                  Vercel checks daily at 09:00 UTC. The GitHub Actions workflow checks hourly when configured.
+                  At least {MIN_HOURS_BETWEEN_RUNS} hours, and never more than {MAX_POSTS_PER_WEEK} published posts in any 7 days, so posts don&apos;t compete with each other in search. Every new post is checked against all existing titles and skipped if it repeats one.
                 </span>
               </Field>
               <Field label="Length (words)">

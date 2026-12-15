@@ -74,7 +74,7 @@ export async function generatePost(
     "How automation helps small service businesses win more customers";
 
   const avoid = opts.avoidTitles?.length
-    ? `\n\nExisting articles to avoid repeating:\n${opts.avoidTitles.map((t) => `- ${t}`).join("\n")}`
+    ? `\n\nThe site already has these articles. Each one owns its search query. Do not write another article that answers the same question or targets the same search query as any of them, even with a different headline or angle:\n${opts.avoidTitles.map((t) => `- ${t}`).join("\n")}`
     : "";
 
   const draft = await call(
@@ -85,6 +85,7 @@ export async function generatePost(
       `Around ${cfg.words} words.`,
       "Markdown body. Start at '## ', never repeat the title as a heading.",
       "Mention the product only where it genuinely answers the problem.",
+      "SEO: the post targets one specific search query that no existing article on the site targets. Put that query naturally in the title and the first paragraph. The title stays under 65 characters where possible. The excerpt is a 140-160 character meta description.",
       category
         ? `Write exclusively for the ${category.name} category. Ground the headline, examples and recommendations in ${category.audience}. Adapt the topic to this industry whenever needed. Return three to five short, reusable topic tags relevant to this audience.`
         : "",
@@ -105,6 +106,37 @@ export async function generatePost(
   }
   const assigned = category ?? blogTopicCategory(`${draft.title} ${draft.excerpt}`);
   return assigned ? { ...draft, tags: blogTagsForCategory(draft.tags, assigned) } : draft;
+}
+
+/* ------------------------------------------------------ duplicate check -- */
+
+/**
+ * Asks whether a new draft answers the same search intent as an article the
+ * site already has. Headline wording alone misses most repeats (the same
+ * "pick an answering service" post was written nine times under nine
+ * headlines), so the model judges intent, not words.
+ */
+export async function findOverlap(
+  cfg: Pick<Autopilot, "audience" | "tone">,
+  draft: { title: string; excerpt: string },
+  existing: string[],
+): Promise<string | null> {
+  if (!existing.length) return null;
+  const { duplicate_of } = await call(
+    cfg,
+    z.object({ duplicate_of: z.string().nullable() }),
+    [
+      `New draft: ${draft.title}`,
+      `Summary: ${draft.excerpt}`,
+      "",
+      "Existing articles:",
+      ...existing.map((t) => `- ${t}`),
+      "",
+      "Would the new draft compete in search with any existing article, meaning a reader searching for one would be equally served by the other?",
+      "Return that existing title exactly as written, or null if the draft covers a genuinely different question.",
+    ].join("\n"),
+  );
+  return duplicate_of?.trim() || null;
 }
 
 /* --------------------------------------------------------- post helpers -- */
