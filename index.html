@@ -4,33 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>SmartSyncLink | Coming Soon</title>
+  <title></title>
   <style>
-    * { margin: 0; box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      padding: 2rem;
-      text-align: center;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #0b1020;
-      color: #f4f6fb;
-    }
-    main { display: grid; gap: 1rem; justify-items: center; }
-    .brand { font-size: 1.1rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
-    h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 700; }
-    p { max-width: 28rem; font-size: 1.1rem; line-height: 1.6; opacity: .75; }
+    html, body { margin: 0; height: 100%; background: #fff; }
+    body { display: flex; align-items: center; justify-content: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    a { display: none; padding: .9rem 2rem; border-radius: 999px; background: #111; color: #fff; text-decoration: none; font-size: 1rem; font-weight: 600; }
+    a:focus-visible { outline: 3px solid #4c8dff; outline-offset: 3px; }
   </style>
 </head>
 <body>
-  <main>
-    <div class="brand">SmartSyncLink</div>
-    <h1>Coming Soon</h1>
-    <p>We're working on something new. Check back shortly.</p>
-  </main>
+  <a id="contact" href="mailto:info@smartsynclink.com">Contact me</a>
+  <script>
+    // Second check after the server's IP check (middleware.js): a VPN changes the IP,
+    // not the device's time zone or language. Hidden unless both pass.
+    var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+    var langs = (navigator.languages || [navigator.language || ""]).join(",").toLowerCase();
+    var pk = tz === "Asia/Karachi" || /(^|,)ur\b/.test(langs) || /-pk\b/.test(langs);
+    if (!pk) document.getElementById("contact").style.display = "inline-block";
+  </script>
 </body>
 </html>
