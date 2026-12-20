@@ -1,0 +1,26 @@
+# SmartSyncLink
+
+> SmartSyncLink builds AI systems for local service businesses: AI answers calls, replies to messages, books appointments and follows up automatically, so businesses close more customers without hiring more staff.
+
+Website: https://www.smartsynclink.com/
+Phone: +1 737 252-4262
+Book a call: https://www.smartsynclink.com/#call
+
+## What we offer
+- AI Voice Agent: answers every call instantly, qualifies leads, answers FAQs and books appointments 24/7.
+- Unified Smart Inbox: calls, SMS, email, Facebook, Instagram, Google Business Profile and web chat in one inbox.
+- Missed Call Text Back: automatically texts customers whenever a call is missed.
+- Websites and funnels connected to the same system.
+
+## Who it is for
+Aesthetics and med spas, contractors and real estate (realtors), and most other service businesses.
+
+## Pages
+- [Home](https://www.smartsynclink.com/)
+- [Solutions](https://www.smartsynclink.com/solutions)
+- [Services](https://www.smartsynclink.com/services)
+- [Pricing](https://www.smartsynclink.com/pricing-table)
+- [Transparent pricing](https://www.smartsynclink.com/transparent-pricing)
+- [Portfolio](https://www.smartsynclink.com/portfolio)
+- [Blog](https://www.smartsynclink.com/blog)
+- [Sitemap](https://www.smartsynclink.com/sitemap.xml)
